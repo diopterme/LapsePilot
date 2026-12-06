@@ -1,0 +1,18 @@
+# /etc/sudoers.d/lapsepilot — 시계 맞추기, 전원 끄기, 카메라 USB 리셋, 와이파이, 파이 화면만 비밀번호 없이 허용한다.
+# 설치는 install.sh가 한다 (visudo -c로 문법도 확인한다. 틀리면 sudo 자체가 막힐 수 있다)
+#
+# 서버(bin/lapsepilot)와 usb-reset.sh는 `sudo -n`으로 부른다 — 여기에 없으면 조용히 실패하고 화면에 사유가 뜬다.
+lapsepilot ALL=(root) NOPASSWD: /bin/date -s *, /usr/bin/date -s *
+lapsepilot ALL=(root) NOPASSWD: /sbin/shutdown -h now, /sbin/shutdown -r now
+lapsepilot ALL=(root) NOPASSWD: /usr/sbin/shutdown -h now, /usr/sbin/shutdown -r now
+# 워치독 마지막 단계. 스크립트는 root 소유(install.sh)라 lapsepilot이 내용을 못 바꾼다. 인자는 안 받는다
+lapsepilot ALL=(root) NOPASSWD: /opt/lapsepilot/deploy/usb-reset.sh ""
+# 와이파이 화면. 스크립트는 root 소유, 명령 이름만 받고 나머지는 stdin JSON (lapsepilot wifi가 검사).
+# 명령을 하나씩 적는다 — watch(감시)는 systemd만 띄운다. 여러 개 뜨면 서로 쏘기를 켜며 싸운다
+lapsepilot ALL=(root) NOPASSWD: /opt/lapsepilot/deploy/wifi.sh status, /opt/lapsepilot/deploy/wifi.sh scan
+lapsepilot ALL=(root) NOPASSWD: /opt/lapsepilot/deploy/wifi.sh save, /opt/lapsepilot/deploy/wifi.sh remove
+lapsepilot ALL=(root) NOPASSWD: /opt/lapsepilot/deploy/wifi.sh order, /opt/lapsepilot/deploy/wifi.sh mode
+lapsepilot ALL=(root) NOPASSWD: /opt/lapsepilot/deploy/wifi.sh connect, /opt/lapsepilot/deploy/wifi.sh retry
+lapsepilot ALL=(root) NOPASSWD: /opt/lapsepilot/deploy/wifi.sh confirm, /opt/lapsepilot/deploy/wifi.sh ap
+# 설정 화면의 "파이 화면 앱" 켜기·끄기. 스크립트는 root 소유
+lapsepilot ALL=(root) NOPASSWD: /opt/lapsepilot/deploy/screen.sh on, /opt/lapsepilot/deploy/screen.sh off

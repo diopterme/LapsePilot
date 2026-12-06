@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노출 기준 잡는 법</title>
+<style>
+:root{
+  --bg:#f6f5f2; --card:#fff; --ink:#1d1d1f; --dim:#6b6b70; --line:#e3e1dc; --head:#efede8;
+  --accent:#2f5fd0; --accent-soft:#e6ecfb;
+  --ok:#1f7a45; --ok-bg:#dff3e6; --bad:#b3261e; --bad-bg:#fbe3e1; --warn:#8a5a00; --warn-bg:#fbeecb;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16171a; --card:#1f2024; --ink:#e9e9ec; --dim:#9a9aa2; --line:#33343a; --head:#26272c;
+    --accent:#7aa2ff; --accent-soft:#25304a;
+    --ok:#6fd49a; --ok-bg:#1d3a2a; --bad:#ff8a80; --bad-bg:#3d2322; --warn:#f0c060; --warn-bg:#3d3220;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:58px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.8 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--head);padding:1px 6px;border-radius:4px}
+header.top{padding:30px 16px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+.in{max-width:860px;margin:0 auto}
+header.top h1{margin:0;font-size:27px}
+header.top p{margin:6px 0 0;color:var(--dim);font-size:14px}
+.one{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--accent-soft);font-weight:600;font-size:17px;line-height:1.75}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px}
+nav .in{display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+main{max-width:860px;margin:0 auto;padding:8px 16px 80px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
+h2{margin:0 0 4px;font-size:22px}
+.lead{color:var(--dim);font-size:15px;margin:0 0 14px}
+h3{margin:26px 0 8px;font-size:17.5px}
+p{margin:10px 0}
+ul{margin:10px 0;padding-left:22px} li{margin:5px 0}
+.dim{color:var(--dim);font-size:14.5px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:middle}
+th{background:var(--head);white-space:nowrap}
+.why{border-left:4px solid var(--accent);padding:10px 14px;background:var(--accent-soft);border-radius:0 8px 8px 0;margin:12px 0}
+.caution{border-left:4px solid var(--warn);padding:10px 14px;background:var(--warn-bg);border-radius:0 8px 8px 0;margin:12px 0}
+.big{font-size:18px;font-weight:600;line-height:1.75;margin:14px 0;padding:12px 14px;background:var(--head);border-radius:10px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0;background:var(--head)}
+summary{cursor:pointer;font-weight:600}
+details p:last-child{margin-bottom:4px}
+
+/* 사진 견본 */
+.shots{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.shot{flex:1 1 120px;min-width:120px;text-align:center}
+.shot .img{height:86px;border-radius:9px;border:1px solid var(--line);
+  background:linear-gradient(170deg,#2a4a7a 0%,#7a6a8a 42%,#d08a4a 72%,#2a2230 100%)}
+.shot .score{font-size:19px;font-weight:700;margin-top:6px}
+.shot .cap{font-size:12.5px;color:var(--dim);line-height:1.45}
+.shot.pick .img{border:3px solid var(--ok)}
+.shot.pick .score{color:var(--ok)}
+
+/* 비유 표 */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0}
+.cmp > div{padding:12px 14px;border-bottom:1px solid var(--line)}
+.cmp > div:nth-child(odd){background:var(--head);font-weight:600}
+.cmp > div:nth-child(-n+2){background:var(--accent);color:#fff;font-weight:700;font-size:14px}
+@media (max-width:560px){.cmp{grid-template-columns:1fr} .cmp > div:nth-child(odd){border-bottom:0;padding-bottom:2px}}
+
+/* 흐름 */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:16px 0}
+.step{flex:1 1 160px;min-width:160px;background:var(--head);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14.5px;line-height:1.55}
+.step b{display:block;font-size:13.5px;color:var(--accent);margin-bottom:3px}
+.arrow{align-self:center;color:var(--dim);font-weight:700;font-size:18px}
+
+figure{margin:18px 0;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:13.5px;color:var(--dim);margin-top:8px}
+
+.ui{background:#0e1014;color:#e6e9ee;border:3px solid #3a3f49;border-radius:16px;padding:11px;font-size:12.5px;line-height:1.55;max-width:340px;margin:14px 0}
+.ui .b{background:#1a1e25;border-radius:7px;padding:8px 10px;margin-bottom:6px}
+.ui .btn{display:inline-block;border:1px solid #4a5361;border-radius:7px;padding:6px 13px;font-size:11.5px;margin-right:5px}
+.ui .m{color:#8b95a3} .ui .y{color:#f0b429}
+
+.stairs{display:flex;align-items:flex-end;gap:3px;margin:14px 0;height:120px}
+.stairs div{flex:1;background:var(--accent-soft);border:1px solid var(--accent);border-bottom:0;border-radius:5px 5px 0 0;display:flex;align-items:flex-start;justify-content:center;font-size:11px;color:var(--accent);font-weight:700;padding-top:3px}
+
+.sw{display:inline-block;width:34px;height:20px;border-radius:4px;border:1px solid var(--line);vertical-align:middle;margin-right:8px}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <h1>노출 기준 잡는 법</h1>
+  <p>쉬운 말 판 · 2026-09-20</p>
+  <div class="one">
+    해가 지면 세상이 어두워진다. 카메라를 가만히 두면 사진도 같이 어두워진다.<br>
+    그래서 <b>처음 찍은 사진의 밝기를 적어 두고</b>, 그보다 어두워질 때마다 <b>설정을 한 칸씩 밝게 올린다.</b><br>
+    결과는 해가 져도 밝기가 그대로인 영상이다.
+  </div>
+</div></header>
+
+<nav><div class="in">
+  <a href="#s1">1 한눈에</a>
+  <a href="#s2">2 밝기 점수</a>
+  <a href="#s3">3 0이 뭔가</a>
+  <a href="#s4">4 시작 전</a>
+  <a href="#s5">5 시작 후</a>
+  <a href="#s6">6 천천히 가는 이유</a>
+  <a href="#s7">7 뭘 올리나</a>
+  <a href="#s8">8 버튼 두 개</a>
+  <a href="#s9">9 요약</a>
+</div></nav>
+
+<main>
+
+<section id="s1">
+  <h2>1. 한눈에 — 보일러와 똑같다</h2>
+  <p class="lead">새로운 원리가 아니다. 집에 있는 온도조절기가 하는 일과 같다.</p>
+
+  <div class="cmp">
+    <div>보일러</div><div>LapsePilot</div>
+    <div>온도계가 방 온도를 잰다</div><div>사진마다 <b>밝기 점수</b>를 매긴다 (2장)</div>
+    <div>"22도" 하고 맞춰 둔다</div><div>시작 창에서 고른 밝기가 <b>기준</b> (5장)</div>
+    <div>22도보다 식으면 불을 켠다</div><div>기준보다 어두워지면 설정을 한 칸 밝게 (5장)</div>
+    <div>불 켜고 데워질 때까지 기다린다</div><div>한 칸 올리고 두 컷 쉰다 (6장)</div>
+    <div>창문 한 번 열렸다고 안 속게</div><div>차 불빛 한 번에 안 속게 최근 3장 중 가운데 값을 본다 (6장)</div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 640 220" role="img" aria-label="해가 지며 어두워지는 선과 계단식으로 올리는 설정, 합쳐서 평평해지는 결과">
+      <line x1="40" y1="30" x2="40" y2="190" stroke="#c9c7c1"/>
+      <line x1="40" y1="190" x2="620" y2="190" stroke="#c9c7c1"/>
+      <text x="8" y="16" font-size="13" fill="#8a8a90">밝기</text>
+      <text x="560" y="206" font-size="12" fill="#8a8a90">시간 →</text>
+      <path d="M40 60 C 180 62, 300 105, 620 175" fill="none" stroke="#b3261e" stroke-width="3"/>
+      <text x="455" y="160" font-size="13" fill="#b3261e" font-weight="700">그냥 두면 어두워진다</text>
+      <path d="M40 60 L120 60 L120 52 L200 52 L200 44 L290 44 L290 36 L380 36 L380 28 L620 28"
+            fill="none" stroke="#2f5fd0" stroke-width="3"/>
+      <text x="395" y="22" font-size="13" fill="#2f5fd0" font-weight="700">설정을 한 칸씩 밝게</text>
+      <path d="M40 112 L620 112" fill="none" stroke="#1f7a45" stroke-width="4"/>
+      <text x="290" y="133" font-size="13.5" fill="#1f7a45" font-weight="700">= 사진은 계속 이 밝기 (기준)</text>
+    </svg>
+    <figcaption>빨간 선이 내려가는 만큼 파란 계단을 올린다. 둘이 상쇄돼서 초록 선 — 밝기가 그대로다.</figcaption>
+  </figure>
+</section>
+
+<section id="s2">
+  <h2>2. 밝기 점수 — 사진 한 장에 숫자 하나</h2>
+  <p class="lead">사진을 넣으면 숫자 하나가 나온다. 이 숫자 하나로 모든 판단을 한다.</p>
+
+  <div class="flow">
+    <div class="step"><b>1. 색을 뺀다</b>흑백으로. 무슨 색인지는 필요 없다.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. 전체를 평균낸다</b>사진 전체가 평균 얼마나 밝은지 본다.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3. 점수를 매긴다</b>평범한 밝기면 <b>0</b>, 밝으면 +, 어두우면 −.</div>
+  </div>
+
+  <h3>같은 장면을 점수별로 보면</h3>
+  <div class="shots">
+    <div class="shot"><div class="img" style="filter:brightness(0.5)"></div><div class="score">-1</div><div class="cap">어둡다<br>빛이 절반</div></div>
+    <div class="shot"><div class="img" style="filter:brightness(0.71)"></div><div class="score">-0.5</div><div class="cap">조금 어둡다</div></div>
+    <div class="shot pick"><div class="img"></div><div class="score">0</div><div class="cap"><b>딱 좋다</b><br>노리는 밝기</div></div>
+    <div class="shot"><div class="img" style="filter:brightness(1.41)"></div><div class="score">+0.5</div><div class="cap">조금 밝다</div></div>
+    <div class="shot"><div class="img" style="filter:brightness(2)"></div><div class="score">+1</div><div class="cap">밝다<br>빛이 두 배</div></div>
+  </div>
+
+  <div class="big">점수 <b>1 차이 = 빛의 양 두 배 차이</b>. 사진 쪽에서 쓰는 "한 스톱"과 같은 뜻이다.</div>
+
+  <p>실제로는 이렇게 작은 숫자가 오간다.</p>
+  <div class="tw"><table>
+    <tr><th>점수</th><th>뜻</th><th>시스템이 하는 일</th></tr>
+    <tr><td><b>0.0</b></td><td>노린 밝기 그대로</td><td>가만히</td></tr>
+    <tr><td><b>-0.1</b></td><td>아주 살짝 어둡다. 눈으로는 구별 못 한다</td><td>가만히</td></tr>
+    <tr><td><b>-0.2</b></td><td>어두워지는 게 보이기 시작</td><td><b>한 칸 밝게</b></td></tr>
+    <tr><td><b>-1.0</b></td><td>빛이 절반. 확실히 어둡다</td><td>이 지경 되기 전에 이미 여러 칸 올라간다</td></tr>
+  </table></div>
+  <p class="dim">셔터 한 칸을 움직이면 점수가 <b>약 0.33</b> 바뀐다. 그래서 "0.2 벌어지면 한 칸"이라는 규칙이 나온다 — 한 칸보다 조금 작게 벌어졌을 때 움직이는 셈이다.</p>
+
+  <details>
+    <summary>더 깊이 — 왜 픽셀 값을 그냥 평균내지 않나</summary>
+    <p>JPG에 적힌 픽셀 값은 <b>사람 눈에 맞춰 휘어 있다.</b> 픽셀 128이 픽셀 255의 절반 밝기가 아니다. 빛이 진짜 절반이면 픽셀은 94쯤으로 적힌다.</p>
+    <p>그래서 픽셀 값을 먼저 <b>빛의 양으로 되돌린 뒤</b> 평균을 내고, 그 다음에 점수로 바꾼다. 이렇게 해야 "두 배 어두워졌다"가 점수에서 정확히 1로 나온다. 안 그러면 몇 칸 올려야 하는지 계산이 틀어진다.</p>
+    <p>그리고 <b>새까만 점(0)과 새하얀 점(255)은 무게를 1/4만 준다.</b> 버리지는 않는다. 날아간 점은 "이만큼 밝다"가 아니라 "이보다 더 밝은데 못 적었다"는 뜻이라, 그대로 세면 사진을 실제보다 어둡다고 잘못 본다. 가로등 들어간 밤 사진에서 특히 그렇다.</p>
+  </details>
+</section>
+
+<section id="s3">
+  <h2>3. 왜 "0 근처"가 나오나</h2>
+  <p class="lead">여기가 제일 헷갈리는 데다. 0은 밝기의 이름이 아니라 <b>합격선</b>이다.</p>
+
+  <h3>0은 이 회색을 뜻한다</h3>
+  <p><span class="sw" style="background:#767676"></span> 이 정도 회색. 사진 쪽에서 <b>중간 회색</b>이라고 부르는 밝기다.</p>
+
+  <div class="big">사진 전체를 평균낸 밝기가 이 회색쯤이면 → 점수 <b>0</b></div>
+
+  <h3>제대로 찍은 사진은 왜 여기로 오나</h3>
+  <p>장면에는 밝은 데도 있고 어두운 데도 있다. 하늘은 밝고 땅은 어둡다. <b>다 섞어 평균내면 대개 중간쯤</b>이 된다.</p>
+  <p>카메라 노출계가 하는 일도 정확히 이거다. 카메라가 "적정 노출"이라고 하는 상태가 곧 "평균이 중간 회색으로 오게 맞춘 상태"다.</p>
+
+  <div class="why"><b>그래서 순서가 이렇게 된다</b><br>
+  시작 전에 시험 촬영을 해서 점수를 재고, 시작 창에서 <b>"표준 밝기로 맞춘다"를 고르면 0에 오도록 셔터·조리개를 맞춰 놓는다.</b><br>
+  그 고른 밝기(0)가 그대로 <b>기준</b>이 된다. 그래서 기준이 대개 0 근처인 것이다.<br>
+  첫 컷이 한도에 막혀 어둡게 나와도 기준은 0이라, 밝아질 수 있게 되면 따라간다.</div>
+
+  <h3>0이 아닌 값을 기준으로 삼아도 되나</h3>
+  <p>된다. 문제없다. 시스템은 <b>0을 지키는 게 아니라 "고른 밝기"를 지킨다.</b> "지금 이 밝기 그대로"를 고르면 첫 컷 점수가 기준이다.</p>
+  <div class="tw"><table>
+    <tr><th>상황</th><th>기준값</th><th>어떻게 되나</th></tr>
+    <tr><td>보통</td><td>0 근처 (-0.05 등)</td><td>이 밝기를 끝까지 유지</td></tr>
+    <tr><td>시작 창에서 "조금 어둡게"를 고름</td><td>-0.5 근처</td><td>그 어두운 밝기를 끝까지 유지</td></tr>
+    <tr><td>과다 노출인데 "지금 이 밝기 그대로"를 고름</td><td>+1.4 (날아감)</td><td><b>밤새 날아간 채로 간다.</b> 해가 져서 저절로 알맞아지면 오히려 "어두워졌다"며 더 밝게 올린다</td></tr>
+  </table></div>
+
+  <p class="dim">화면에는 이 점수가 <b>EV</b>라고 쓰여 있다. 같은 숫자다.</p>
+</section>
+
+<section id="s4">
+  <h2>4. 시작 전 — 출발선 긋기</h2>
+  <p class="lead">사람이 하는 일은 여기가 전부다. 시작 버튼을 누르고 나면 손댈 게 없다.</p>
+
+  <div class="flow">
+    <div class="step"><b>1. 시험 촬영</b>점검 탭에서 한 장. 이 사진은 기준이 아니다. 밝기를 재는 데만 쓰고 버린다.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. 점수를 잰다</b>"+1.4네. 표준보다 한 스톱쯤 밝다."</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3. 밝기를 고른다</b>시작 창이 묻는 건 이것 하나뿐이다.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>4. 시작</b>고른 값을 카메라에 넣고 되읽어 확인한 뒤 출발.</div>
+  </div>
+
+  <h3>창이 묻는 건 "어떤 밝기로 갈까" 하나다</h3>
+  <div class="ui">
+    <div class="b">지금 사진은 표준보다 한 스톱쯤 밝습니다<br><span class="m">시험 사진 11:17:43 · 밝기 +1.43 EV</span></div>
+    <div class="b">어떤 밝기로 갈까요?<br>
+      <b>● 표준 밝기로 맞춘다</b> <span class="m">보통 이걸로</span><br>
+      <span class="y">EV 0 · 1/40 · f/8 · ISO 100</span><br>
+      ○ 조금 어둡게 <span class="m">해 지는 느낌을 살린다</span><br>
+      <span class="y">EV −0.5 · 1/60 · f/8 · ISO 100</span><br>
+      ○ 조금 밝게 <span class="m">눈밭처럼 흰 게 많을 때</span><br>
+      <span class="y">EV +0.5 · 1/30 · f/8 · ISO 100</span><br>
+      ○ 지금 이 밝기 그대로 <span class="m">시험 사진 밝기를 밤새 유지</span><br>
+      <span class="y">EV +1.4 · 1/15 · f/8 · ISO 100</span><br>
+      ○ 직접 정한다 <span class="m">원하는 밝기를 넣는다</span><br>
+      <span class="m">여기서 정한 밝기를 밤새 그대로 유지합니다.</span></div>
+    <div class="b">☐ 셔터 길이를 지금 그대로 둔다 <span class="m">(조리개로만 맞춤)</span></div>
+  </div>
+
+  <div class="why"><b>셔터로 고칠지 조리개로 고칠지는 안 묻는다</b> — 아래 [정리]가 ISO와 조리개를 끝까지 밀어 고정하기 때문에, 어느 길로 가도 <b>도착지가 하나</b>다. 물어봐야 답이 같으니 안 묻는다.</div>
+
+  <h3>기본으로 하는 [정리] — 밝기는 그대로, 설정만 낮 쪽 끝으로</h3>
+  <div class="big">ISO를 최저로 내리고 조리개를 조인다 → 어두워진 만큼 셔터를 늘린다. <b>사진은 똑같이 나온다.</b></div>
+  <p>예: <code>1/60 · f/5.6 · ISO 400</code> → <code>1/8 · f/8 · ISO 100</code></p>
+
+  <div class="caution"><b>흔한 오해 — 이걸로 밤에 버티는 시간이 늘지는 않는다.</b><br>
+  조리개와 ISO에서 번 칸만큼 <b>셔터에서 그대로 갚기</b> 때문이다. 위 예를 실제로 계산하면 이렇다.</div>
+
+  <div class="tw"><table>
+    <tr><th></th><th>셔터</th><th>조리개</th><th>ISO</th><th>합계</th></tr>
+    <tr><th>정리 전 <span class="dim">1/60 f/5.6 ISO400</span></th><td>10.0</td><td>2.0</td><td>4.0</td><td><b>16.0 스톱</b></td></tr>
+    <tr><th>정리 후 <span class="dim">1/8 f/8 ISO100</span></th><td>7.0</td><td>3.0</td><td>6.0</td><td><b>16.0 스톱</b></td></tr>
+  </table></div>
+  <p class="dim">조리개 +1, ISO +2를 벌었는데 셔터가 -3이다. 합이 같다. 당연하다 — 버티는 총량은 <b>"지금 밝기에서 이 카메라가 낼 수 있는 가장 밝은 설정까지의 거리"</b>이고, 정리는 밝기를 안 바꾸니 그 거리도 안 바뀐다.</p>
+
+  <h3>그럼 정리는 왜 하나 — 화질 때문이다</h3>
+  <div class="tw"><table>
+    <tr><th></th><th>정리 전</th><th>정리 후</th></tr>
+    <tr><th>ISO</th><td>400</td><td><b>100</b> — 노이즈가 확 준다. 이게 제일 크다</td></tr>
+    <tr><th>조리개</th><td>f/5.6</td><td>f/8 — 심도가 깊고 렌즈가 잘 나오는 구간</td></tr>
+    <tr><th>셔터</th><td>1/60</td><td>1/8 — 구름·물이 부드럽게 흐른다. 대신 인터벌 여유가 준다</td></tr>
+    <tr><th>밤에 버티는 양</th><td>16.0 스톱</td><td>16.0 스톱 <b>(같다)</b></td></tr>
+  </table></div>
+  <p>셔터가 길어지는 게 싫으면(움직임을 얼리고 싶으면) 창 아래 <b>[셔터 길이를 지금 그대로 둔다]</b>를 켠다. 그러면 조리개로만 맞추고 정리는 건너뛴다. 대신 ISO가 지금 그대로라 낮 동안 노이즈가 더 낀다.</p>
+
+  <h3>여유를 진짜로 늘리는 방법은 하나뿐이다</h3>
+  <div class="big">어둡게 출발하는 것. <b>"조금 어둡게"는 표준보다 0.5스톱 더 남는다.</b></div>
+  <p>일몰 시작부터 완전한 밤까지 보통 10~14스톱이다. 셔터 최대·조리개 최대·ISO 최대까지 남은 칸이 그보다 많으면 밤까지 따라갈 수 있다.</p>
+</section>
+
+<section id="s5">
+  <h2>5. 시작 후 — 출발선 지키기</h2>
+  <p class="lead">기준은 계산이 아니다. 시작 창에서 고른 밝기를 적어 두는 것이다. "지금 이 밝기 그대로"를 골랐을 때만 첫 사진 점수가 기준이다.</p>
+
+  <div class="flow">
+    <div class="step"><b>1번째 컷</b>점수를 잰다. 기준은 시작할 때 이미 적혀 있다("그대로"면 이 점수가 기준). 아무것도 안 움직인다.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2번째 컷</b>견줄 3장이 아직 안 모였다. 재기만 한다.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3번째 컷부터</b>최근 3장 중 가운데 값을 기준과 견준다. 여기서부터 움직인다.</div>
+  </div>
+
+  <h3>견준 뒤 하는 일은 셋 중 하나</h3>
+  <div class="tw"><table>
+    <tr><th>상태</th><th>하는 일</th></tr>
+    <tr><td>기준보다 <b>0.2 넘게 어둡다</b></td><td>설정을 <b>한 칸 밝게</b>. 두 컷 쉰다</td></tr>
+    <tr><td>기준보다 <b>0.2 넘게 밝다</b></td><td>설정을 <b>한 칸 어둡게</b>. 두 컷 쉰다</td></tr>
+    <tr><td>그 사이</td><td><b>가만히 둔다</b> (앞 순서에 쓸 칸이 생겼으면 맞바꾼다 — 7장)</td></tr>
+  </table></div>
+
+  <p>해가 지는 동안 이 셋이 계속 되풀이된다. <b>기준은 안 움직이고 설정만 계단처럼 올라간다.</b></p>
+  <div class="stairs">
+    <div>1컷<br>기준</div><div></div><div></div><div></div><div>+1</div><div></div><div></div><div>+2</div><div></div><div>+3</div><div></div><div></div><div>+4</div>
+  </div>
+
+  <h3>기억하는 건 숫자 하나뿐</h3>
+  <p>기준 사진을 들고 있다가 새 사진과 나란히 놓고 비교하는 게 아니다. <b>점수 하나만 적어 둔다.</b> 사진은 밝기를 재고 나면 할 일이 끝난다.</p>
+</section>
+
+<section id="s6">
+  <h2>6. 왜 바로바로 안 따라가나</h2>
+  <p class="lead">더 빠르게 만들 수 있는데 일부러 늦춰 놓았다. 이유 두 개.</p>
+
+  <h3>이유 1 — 한 장만 보면 속는다</h3>
+  <p>차 한 대가 지나가며 헤드라이트가 비친다. 그 한 장만 갑자기 밝다. 그걸 믿고 어둡게 바꾸면 <b>다음 컷부터 사진이 확 어두워진다.</b> 영상에서 한 번 번쩍한다. 타임랩스에서 제일 보기 싫은 깜빡임이다.</p>
+  <div class="big">그래서 한 장이 아니라 <b>최근 세 장 중 가운데 값</b>을 본다. 한 장만 튀면 그 한 장은 가운데에 못 온다.</div>
+
+  <h3>이유 2 — 바꾼 게 사진에 나타나려면 시간이 걸린다</h3>
+  <p>설정을 바꿔도 그 설정으로 찍힌 사진이 넘어와 점수가 매겨지기까지 몇 컷 걸린다. 그 사이 "아직도 어둡네" 하고 또 올리면 <b>너무 많이 올라간다.</b> 보일러 안 따뜻하다고 계속 올리다 나중에 푹푹 찌는 것과 같다.</p>
+  <div class="big">그래서 한 칸 바꾸면 <b>두 컷은 쉰다.</b> 결과를 보고 다음을 판단한다.</div>
+
+  <h3>속도는 바꿀 수 있다</h3>
+  <div class="tw"><table>
+    <tr><th>민감도</th><th>몇 장 중 가운데</th><th>얼마나 벌어져야</th><th>몇 컷 쉬나</th><th>느낌</th></tr>
+    <tr><td>높음</td><td>3장</td><td>0.2</td><td>1컷</td><td>빨리 따라감. 구름에 흔들림</td></tr>
+    <tr><td><b>보통</b> (기본)</td><td>3장</td><td>0.2</td><td>2컷</td><td>웬만하면 이걸로</td></tr>
+    <tr><td>낮음</td><td>5장</td><td>0.3</td><td>3컷</td><td>차분함. 차 다니는 길가에서 좋음</td></tr>
+  </table></div>
+</section>
+
+<section id="s7">
+  <h2>7. 한 칸 밝게 — 뭘 올리나</h2>
+  <p class="lead">올릴 수 있는 게 셋. 순서가 정해져 있다.</p>
+
+  <div class="flow">
+    <div class="step"><b>1순위 · 셔터</b>더 오래 열어 둔다. 공짜에 가깝다. 다만 너무 길면 움직이는 게 뭉개진다. 인터벌 안에 끝나는 데까지만 쓴다 — 넘는 셔터는 저절로 건너뛴다.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2순위 · 조리개</b>더 활짝 연다. 대신 초점 맞는 범위가 얕아진다.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3순위 · ISO</b>마지막 수단. 올리면 사진이 지글거린다.</div>
+  </div>
+
+  <p><b>셔터가 한도 끝까지 가면 조리개가 이어받고, 조리개도 끝이면 ISO를 쓴다.</b> 저절로 넘어간다.</p>
+  <div class="why">그래서 <b>셔터가 한계에 닿은 것만으로는 경고를 안 띄운다.</b> 다음 타자가 있으니 정상이다. <b>셋이 모두 끝까지 갔을 때만</b> "이제 더 못 따라간다"고 알린다.</div>
+  <p>밝아질 때는(아침) 이 순서를 <b>저절로 거꾸로</b> 밟는다. ISO부터 내린다.</p>
+  <p class="dim">순서는 설정에서 바꿀 수 있고 안 쓸 항목은 끌 수도 있다. 한도(셔터 최대 몇 초, ISO 얼마까지)도 설정에서 정한다.</p>
+
+  <h3>맞바꾸기 — 밝기는 그대로, 앞 순서를 먼저 채운다</h3>
+  <p>밝기가 기준 안쪽이고 쉬는 중이 아닐 때, <b>앞 순서 항목에 쓸 칸이 남아 있으면 그걸 한 칸 올리고 맨 뒤 항목을 한 칸 내린다.</b> 둘이 서로 지워져 사진 밝기는 안 바뀐다.</p>
+  <div class="why">간격 랩핑으로 인터벌이 늘면 더 긴 셔터를 쓸 수 있게 된다. 그때 이미 올려 둔 ISO를 셔터로 되찾는다. 예: 20" · ISO 5000 → 30" · ISO 3200. 야간 고정 중에는 안 한다.</div>
+</section>
+
+<section id="s8">
+  <h2>8. 사람이 끼어드는 버튼 세 개</h2>
+
+  <div class="ui">
+    <div class="b">밝기 <span class="m">EV</span><br>측정 -0.42 · 평균 -0.38 · <span class="y">기준 -0.05</span></div>
+    <div class="b"><span class="btn">야간 고정</span><span class="btn">기준 밝기</span><span class="btn">노출 바꾸기</span></div>
+  </div>
+  <p class="dim">화면의 이 줄이 지금까지 설명한 전부다. <b>측정</b>=방금 사진 점수, <b>평균</b>=최근 3장 중 가운데 값, <b>기준</b>=시작할 때 고른 밝기.</p>
+
+  <h3>[기준 밝기]</h3>
+  <p>기준을 <b>시작할 때 정한 기준에서 0.3씩</b> 올리거나 내린다. 창에서 −0.3 / +0.3을 누르거나 숫자를 넣고 [적용]. 위아래 3까지.</p>
+  <p>창의 눈금에 지금 기준, 최근 밝기, 새 값이 한 줄로 보인다. <b>[최근 밝기로]</b>를 누르면 지금 찍히는 밝기가 그대로 기준이 되고, <b>[시작 때로]</b>를 누르면 처음 기준으로 돌아간다.</p>
+  <p>바꾼 뒤에는 한 컷에 한 칸씩 여러 컷에 걸쳐 따라간다. 다시 켜져도 옮긴 값은 남고, 새로 시작하면 풀린다.</p>
+  <ul>
+    <li>시작 밝기를 잘못 잡아 계속 한쪽으로 끌려갈 때</li>
+    <li>구름이 걷히는 등 장면 자체가 달라졌을 때</li>
+    <li>카메라를 다른 쪽으로 돌렸을 때</li>
+  </ul>
+  <div class="caution"><b>평소엔 누를 일이 없다.</b> 옮긴 만큼 <b>밤새 그 밝기를 지킨다.</b> 기준을 지우고 새로 잡는 건 촬영을 새로 시작할 때만 된다.</div>
+
+  <h3>[야간 고정]</h3>
+  <p>점수는 계속 재지만 <b>설정은 안 건드린다.</b> 완전히 캄캄해진 뒤에는 따라갈 밝기가 없다. 계속 움직여 봐야 이득 없이 흔들리기만 한다.</p>
+  <p class="dim">설정에서 시간을 예약해 두면 그 시간대에 저절로 켜진다. 예약 시간은 프로그램을 켤 때마다 그날의 완전한 암흑(시작~끝)으로 다시 맞춘다. 촬영 중에는 안 바꾼다.</p>
+  <p>예약으로 걸린 고정도 모니터에서 <b>[야간 고정 풀기]</b>로 풀 수 있다. <b>그날 밤만</b> 풀리고 다음 날은 다시 예약대로 걸린다. 다시 걸려면 [야간 고정 다시 켜기].</p>
+
+  <h3>[노출 바꾸기]</h3>
+  <p>셔터·조리개·ISO를 직접 고른다. <b>다음 사진이 들어온 직후 한 번에 바꾼다.</b> 야간 고정 중에도 된다. 셔터는 인터벌 안에 끝나는 데까지만 고를 수 있다.</p>
+  <div class="why">바꾼 만큼 <b>기준 밝기도 같이 옮긴다.</b> 안 옮기면 다음 컷에 원래 밝기로 되돌리려 들기 때문이다.</div>
+</section>
+
+<section id="s9">
+  <h2>9. 요약</h2>
+
+  <div class="big">
+    ① 시험 촬영을 한 장 찍는다<br>
+    ② 시작 창에서 <b>밝기 하나만 고른다</b> (보통 "표준 밝기로 맞춘다")<br>
+    ③ 시작한다 → <b>고른 밝기가 기준으로 박힌다</b> ("그대로"면 첫 컷 점수)<br>
+    ④ 이후엔 기준에서 0.2 벌어질 때마다 한 칸씩 따라간다. 한 칸 움직이면 두 컷 쉰다
+  </div>
+
+  <div class="tw"><table>
+    <tr><th></th><th>시작 창에서 고른 밝기</th><th>기준</th></tr>
+    <tr><th>누가 정하나</th><td>사람이 창에서 고른다</td><td>고른 밝기 그대로 ("그대로"면 첫 컷 점수)</td></tr>
+    <tr><th>언제 쓰나</th><td>시작 버튼 누를 때 딱 한 번</td><td>촬영 내내</td></tr>
+    <tr><th>하는 일</th><td>출발선을 긋는다</td><td>출발선에서 벌어진 거리를 잰다</td></tr>
+    <tr><th>바꾸려면</th><td>다음 촬영을 시작할 때 다시 고른다</td><td>[기준 밝기]로 0.3씩 옮긴다</td></tr>
+  </table></div>
+
+  <div class="caution"><b>꼭 기억할 것</b> — 시스템은 "이 밝기가 맞다 틀리다"를 스스로 판단하지 않는다. <b>네가 시작 창에서 고른 밝기가 정답이 된다.</b> 그래서 시작 전에 한 번 묻는 것이고, 촬영 중에는 [기준 밝기]로 조금씩만 옮길 수 있다.</div>
+
+  <details>
+    <summary>코드 위치</summary>
+    <div class="tw"><table>
+      <tr><th>파일</th><th>맡은 일</th></tr>
+      <tr><td><code>brightness.py</code></td><td>사진 한 장 → 밝기 점수 (2·3장)</td></tr>
+      <tr><td><code>prep.py</code></td><td>밝기 맞추기 + 낮 쪽 끝 정리 (4장)</td></tr>
+      <tr><td><code>service_start.py</code></td><td>시작 창의 밝기 다섯 가지, 시작 값 계산해 카메라에 넣기 (4장)</td></tr>
+      <tr><td><code>ramping.py</code></td><td>기준 적어 두기, 평균, 움직일지 판단, 맞바꾸기 (5·6·7장)</td></tr>
+      <tr><td><code>exposure_table.py</code></td><td>셔터·조리개·ISO 칸 사다리 (7장)</td></tr>
+      <tr><td><code>controller.py</code></td><td>[기준 밝기]·[야간 고정]·[노출 바꾸기] (8장)</td></tr>
+    </table></div>
+  </details>
+</section>
+
+</main>
+</body>
+</html>

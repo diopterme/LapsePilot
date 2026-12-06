@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1e">
+<title>LapsePilot 처음 설정</title>
+<link rel="icon" href="/static/icon-192.png">
+<link rel="stylesheet" href="/static/style.css">
+<script>
+  // 화면 색은 첫 화면부터 (규칙은 js/theme.js와 같다)
+  try {
+    const theme = localStorage.getItem("lapsepilot-theme");
+    document.documentElement.dataset.theme = theme === "dark" || theme === "light" ? theme
+      : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  } catch {}
+</script>
+</head>
+<body class="setup-page">
+<!-- 처음 설정 (한 줄 설치 뒤 브라우저로 처음 열면 뜬다). 순서: 비밀번호 → 화면 → 와이파이 → 소니 SDK → 끝.
+     화면(2)이 와이파이(3)보다 먼저인 까닭: 모니터 모드는 chromium을 인터넷에서 받는다. 자체 와이파이를 먼저 켜면 인터넷이 끊긴다 -->
+<main class="setup">
+  <div class="setup-head">
+    <div class="brand">LapsePilot</div>
+    <ol class="setup-dots" id="setup-dots" aria-label="단계"><li></li><li></li><li></li><li></li><li></li></ol>
+  </div>
+
+  <section class="card setup-step" data-step="1">
+    <p class="setup-no">1 / 5</p>
+    <h1>설정 비밀번호</h1>
+    <div id="pw-new">
+      <p class="sub">설정을 바꿀 때만 묻습니다. 화면 보기·촬영 시작·정지는 안 묻습니다.</p>
+      <label class="field"><span id="pw-label">비밀번호 (4자 이상)</span><input id="pw" type="password" autocomplete="new-password" maxlength="128"></label>
+      <label class="field"><span>한 번 더</span><input id="pw2" type="password" autocomplete="new-password" maxlength="128"></label>
+    </div>
+    <div id="pw-login" hidden>
+      <p class="sub">이미 정한 설정 비밀번호를 넣어 주세요.</p>
+      <label class="field"><span>비밀번호</span><input id="pw-old" type="password" autocomplete="current-password" maxlength="128"></label>
+    </div>
+    <p class="sub" id="pw-forgot">잊으면 파이 터미널에서 <code>sudo rm /var/lib/lapsepilot/data/password</code> 를 넣고 이 화면을 다시 엽니다.</p>
+    <button class="btn primary wide" id="btn-pw">다음</button>
+  </section>
+
+  <section class="card setup-step" data-step="2" hidden>
+    <p class="setup-no">2 / 5</p>
+    <h1>무엇으로 조작할까요?</h1>
+    <label class="setup-choice"><input type="radio" name="screen" value="phone">
+      <svg class="setup-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="20" height="30" rx="3"/><path d="M13 35h6"/><path d="M30 14c4 0 8 4 8 8M30 8c8 0 14 6 14 14"/><rect x="34" y="28" width="10" height="12" rx="2"/></svg>
+      <span><b>서버 모드</b><small>폰이나 노트북 브라우저로 이 주소를 열어 조작합니다. 파이에 모니터가 없어도 됩니다.</small></span></label>
+    <label class="setup-choice"><input type="radio" name="screen" value="pi">
+      <svg class="setup-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="26" rx="3"/><path d="M18 40h12M24 34v6"/><path d="M12 16h16M12 22h10"/></svg>
+      <span><b>모니터 모드</b><small>파이에 꽂은 모니터에 이 화면이 켜자마자 뜹니다. 터치나 마우스로 조작합니다. 폰으로도 계속 들어올 수 있습니다.</small><small>처음 고르면 화면 프로그램(chromium)을 인터넷에서 받아서 몇 분 걸립니다.</small></span></label>
+    <p class="sub warn-t" id="screen-wait" hidden>모니터 모드를 준비하는 중입니다. 이 창을 닫지 마세요.</p>
+    <p class="bad-t" id="screen-error" hidden></p>
+    <button class="btn primary wide" id="btn-screen">다음</button>
+  </section>
+
+  <section class="card setup-step" data-step="3" hidden>
+    <p class="setup-no">3 / 5</p>
+    <h1>현장용 자체 와이파이</h1>
+    <p class="sub">지금: <b id="wifi-now">—</b></p>
+    <p class="sub">공유기가 없는 곳에서는 파이가 이 와이파이를 직접 켭니다. 폰을 여기에 붙이고 <b>http://lapsepilot</b> 을 엽니다. 집 와이파이는 그대로 먼저 붙습니다.</p>
+    <label class="field"><span>이름</span><input id="ap-ssid" type="text" autocomplete="off" maxlength="32"></label>
+    <label class="field"><span id="ap-psk-label">비밀번호 (8자 이상)</span><input id="ap-psk" type="password" autocomplete="new-password" maxlength="63"></label>
+    <p class="bad-t" id="wifi-error" hidden></p>
+    <button class="btn primary wide" id="btn-wifi">저장하고 다음</button>
+    <button class="link" id="btn-wifi-skip">건너뛰기 (나중에 ☰ → 와이파이에서)</button>
+  </section>
+
+  <section class="card setup-step" data-step="4" hidden>
+    <p class="setup-no">4 / 5</p>
+    <h1>소니 카메라인가요?</h1>
+    <div id="sony-off" hidden><p class="sub">이 판은 소니 SDK를 쓸 수 없습니다. gphoto2로 찍습니다.</p></div>
+    <div id="sony-on">
+      <p class="sub">소니 SDK를 넣으면 소니 카메라를 더 잘 다룹니다. 안 넣어도 gphoto2로 찍힙니다.</p>
+      <p class="sony-device">이 기기: <span id="sony-os"></span><br>받을 것: <b id="sony-pick"></b></p>
+      <ol class="setup-how">
+        <li><a href="https://support.d-imaging.sony.co.jp/app/sdk/en/index.html" target="_blank" rel="noopener">소니 사이트</a>에서 Camera Remote SDK의 <b id="sony-package">이 기기용</b> zip을 받습니다</li>
+        <li>받은 zip을 풀지 말고 그대로 고릅니다</li>
+      </ol>
+      <p class="ok-t" id="sony-have" hidden>소니 SDK를 넣었습니다. 소니 카메라는 소니 SDK로 찍습니다.</p>
+      <label class="field"><span>소니 SDK zip</span><input id="sony-zip" type="file" accept=".zip,application/zip"></label>
+      <progress id="sony-progress" max="1" value="0" hidden></progress>
+      <p class="sub warn-t" id="sony-wait" hidden></p>
+      <p class="bad-t" id="sony-error" hidden></p>
+      <button class="btn primary wide" id="btn-sony">올리기</button>
+    </div>
+    <button class="btn wide" id="btn-sony-next">소니가 아니면 건너뛰기</button>
+  </section>
+
+  <section class="card setup-step" data-step="5" hidden>
+    <p class="setup-no">5 / 5</p>
+    <h1>끝났습니다</h1>
+    <p class="sub">이 주소를 즐겨찾기에 넣어 두세요.</p>
+    <ul class="setup-addr" id="done-addr"></ul>
+    <p class="sub">현장(자체 와이파이)에서는 <b>http://lapsepilot</b> 입니다. 바꾸려면 ☰ → 처음 설정.</p>
+    <a class="btn primary wide setup-go" href="/">평소 화면으로</a>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/static/js/setup.js"></script>
+</body>
+</html>

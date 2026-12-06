@@ -1,0 +1,21 @@
+[Unit]
+Description=LapsePilot kiosk screen
+After=lapsepilot.service seatd.service
+Wants=lapsepilot.service seatd.service
+
+[Service]
+Type=simple
+User=lapsepilot
+Group=lapsepilot
+# 로그인 없이 화면이 뜬다 (설치 3단계 답 4-A). 화면·입력은 seatd가 빌려준다.
+# 로그인이 없어 /run/user/<uid>도 없으므로 systemd에게 자리를 따로 받는다
+RuntimeDirectory=lapsepilot-kiosk
+Environment=XDG_RUNTIME_DIR=/run/lapsepilot-kiosk
+Environment=XDG_SESSION_TYPE=wayland
+Environment=HOME=/var/lib/lapsepilot
+ExecStart=/usr/bin/cage -s -- /opt/lapsepilot/deploy/kiosk.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

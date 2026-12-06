@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="LapsePilot">
+<title>LapsePilot</title>
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" href="/static/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="stylesheet" href="/static/style.css">
+<script>
+  // 빨간 밤 모드·화면 색은 첫 화면부터 — 밝은 화면이 한 번 번쩍이면 눈이 풀린다 (규칙은 js/theme.js와 같다)
+  try {
+    // 이름 바꾸기 전(camstation-)에 적어 둔 화면 설정을 이어 쓴다
+    for (const k of ["theme", "night", "sky-style", "sky-show"]) {
+      const old = localStorage.getItem("camstation-" + k);
+      if (old !== null && localStorage.getItem("lapsepilot-" + k) === null) localStorage.setItem("lapsepilot-" + k, old);
+    }
+    const root = document.documentElement, theme = localStorage.getItem("lapsepilot-theme");
+    if (localStorage.getItem("lapsepilot-night") === "1") root.dataset.night = "";
+    root.dataset.theme = theme === "dark" || theme === "light" ? theme
+      : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  } catch {}
+</script>
+</head>
+<body>
+
+<!-- 사진을 빨간 빛만으로 바꾸는 필터 (빨간 밤 모드) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="red-only"><feColorMatrix type="matrix" values="0.30 0.59 0.11 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+</svg>
+
+<!-- 메뉴판: 위는 무엇을 찍을지, 아래는 기기. 폰은 ☰로 열고, 노트북은 왼쪽에 늘 펼친다 -->
+<aside id="drawer" class="drawer" aria-label="메뉴판">
+  <div class="brand">LapsePilot</div>
+  <div class="d-group">촬영</div>
+  <button class="d-item kind on" data-tab="monitor">타임랩스</button>
+  <div class="d-group">기기</div>
+  <button class="d-item device" data-tab="controller">컨트롤러</button>
+  <button class="d-item device" data-tab="wifi">와이파이</button>
+  <!-- 파이에서만: 비밀번호·파이 화면·자체 와이파이·소니 SDK (setup.html) -->
+  <button class="d-item" id="d-setup" hidden>처음 설정</button>
+  <button class="d-item device" data-tab="about">정보</button>
+  <!-- 내 컴퓨터에서만: 창을 닫아도 서버는 계속 돈다. 끄는 곳은 여기 하나 -->
+  <div class="d-app" id="d-app" hidden>
+    <div class="d-group">이 프로그램</div>
+    <p class="sub">폰에서 들어오기<br><b class="d-app-url" id="d-app-url"></b></p>
+    <button class="btn danger" id="btn-quit">프로그램 끄기</button>
+  </div>
+</aside>
+<div id="drawer-shade" class="drawer-shade" hidden></div>
+
+<nav id="tabs" aria-label="메뉴">
+  <button class="nav-menu" id="nav-menu" aria-label="메뉴판" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>메뉴</span></button>
+  <button data-tab="monitor"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>모니터</span></button>
+  <button data-tab="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span>점검</span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>설정</span></button>
+  <button class="nav-night" id="nav-night" aria-label="빨간 밤 모드" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+</nav>
+
+<main>
+  <!-- 모니터 (웹화면 계획 4장) -->
+  <section id="monitor" class="tab">
+    <div class="area-verdict top-stack">
+      <div class="verdict-bar">
+        <button id="verdict" class="verdict idle" aria-expanded="false">
+          <span class="v-level">촬영 전</span><span class="v-text"></span><span class="v-more"></span>
+        </button>
+        <!-- 확인한 경고는 접는다. 사라졌다 다시 생기면 또 뜬다 -->
+        <button id="verdict-dismiss" class="verdict-x" aria-label="경고 확인" hidden>확인</button>
+      </div>
+      <ul id="verdict-list" class="verdict-list" hidden></ul>
+      <!-- 촬영 진행 막대 (화면 재구성 계획서 4장) -->
+      <div class="card progress" id="progress-card" hidden>
+        <div class="prog-head"><b id="prog-count"></b><span class="sub" id="prog-time"></span></div>
+        <div class="meter"><i id="prog-fill"></i></div>
+      </div>
+      <div id="notices"></div>
+      <!-- 촬영 전: 준비 단계. 누르면 그 화면으로 — 순서일 뿐 막지는 않는다 -->
+      <div class="ready" id="ready-card" hidden>
+        <button class="card step" data-go="settings"><span class="mk ok">✓</span>
+          <span class="step-body"><b>설정</b><span class="sub" id="ready-line"></span><span class="sub" id="ready-night"></span></span><span class="go">›</span></button>
+        <button class="card step" data-go="check"><span class="mk" id="mk-check">2</span>
+          <span class="step-body"><b>점검</b><span class="sub" id="step-check"></span></span><span class="go">›</span></button>
+        <button class="card step" data-go="check"><span class="mk" id="mk-photo">3</span>
+          <span class="step-body"><b>시험 사진</b><span class="sub" id="step-photo"></span></span><span class="go">›</span></button>
+        <button class="btn primary wide" data-go="check">촬영 시작하러 가기</button>
+      </div>
+    </div>
+
+    <!-- 폰은 묶음을 풀고(display: contents) 순서(order)대로 한 줄로 쌓는다.
+       노트북은 줄 단위: 사진 | 노출·다음·카메라, 하늘, 그래프 | 기록, 버튼 -->
+    <div class="card area-photo">
+      <button id="photo-open" class="photo" aria-label="사진 크게 보기">
+        <img id="photo" alt="">
+        <span id="photo-empty" class="photo-empty">아직 사진이 없습니다</span>
+        <!-- 설명은 사진 위에 얹는다 — 한 줄을 아낀다 -->
+        <span class="photo-tag left" id="photo-when" hidden></span>
+        <span class="photo-tag right" id="photo-bright" hidden></span>
+      </button>
+    </div>
+    <div class="mon-side">
+      <!-- 지금 노출과 다음 컷에 바뀔 값을 한 칸에서 -->
+      <div class="card area-exposure" id="exposure-card">
+        <h2>노출</h2>
+        <div class="big3" id="big3"></div>
+        <div class="exp-next" id="card-next">
+          <div class="next" id="next">-</div>
+          <div class="sub" id="next-sub"></div>
+        </div>
+      </div>
+      <div class="card area-camera" id="camera-card">
+        <h2>카메라</h2>
+        <div class="cells" id="camera-cells"></div>
+        <div class="sub warn-t" id="usb-warning"></div>
+      </div>
+    </div>
+    <!-- 하늘 막대: 늘 보인다 (설정과 같은 그림 + 지금 금) -->
+    <div class="card area-timetable">
+      <h2>밤 시간표</h2>
+      <div id="monitor-daybar"></div>
+      <div id="timetable-lines"></div>
+    </div>
+    <div class="card area-graph" id="graph-card">
+      <div class="card-head"><h2>밝기 <span class="sub">EV</span></h2><span class="legend"><i class="l-raw"></i>측정 <i class="l-avg"></i>평균 <i class="l-ref"></i>기준 <i class="l-chg"></i>노출 바꿈</span></div>
+      <div class="graph-wrap">
+        <svg id="graph" class="graph" viewBox="0 0 600 160" preserveAspectRatio="none"></svg>
+        <span class="graph-y hi" id="graph-hi"></span>
+        <span class="graph-y lo" id="graph-lo"></span>
+      </div>
+      <div class="graph-times"><span id="graph-t0"></span><span id="graph-t1"></span></div>
+      <p class="sub graph-now" id="graph-now"></p>
+      <p id="graph-empty" class="sub graph-empty" hidden>사진이 두 장 넘게 쌓이면 그립니다</p>
+    </div>
+    <div class="card area-log">
+      <div class="card-head"><h2 id="log-title">기록</h2><button class="link" id="log-toggle">전체 보기</button></div>
+      <ol class="log" id="log"></ol>
+    </div>
+    <div class="card area-actions" id="actions-card">
+      <div class="actions">
+        <button class="btn" id="btn-night">야간 고정</button>
+        <!-- 자주 쓸 일이 없어 창으로 뺐다. 램핑이 한 컷에 1/3스톱씩만 따라가 완만하게 바뀐다 -->
+        <button class="btn" id="btn-nudge">기준 밝기</button>
+        <button class="btn" id="btn-exposure">노출 바꾸기</button>
+      </div>
+      <button class="btn danger wide" id="btn-stop">촬영 멈추기</button>
+    </div>
+  </section>
+
+  <!-- 점검 (웹화면 계획 5장, 기준 계획서 8.1장) -->
+  <section id="check" class="tab" hidden>
+    <div class="card area-items">
+      <button class="btn primary wide" id="btn-check">전체 점검</button>
+      <div class="summary" id="check-summary">[전체 점검]을 누르세요</div>
+      <button class="btn wide" id="btn-reconnect-offline" hidden>다시 연결</button>
+      <ul class="checks" id="checks"></ul>
+      <!-- 정상 항목은 접는다 (화면 재구성 계획서 3장) -->
+      <details id="checks-ok-wrap" class="checks-ok" hidden>
+        <summary id="checks-ok-sum"></summary>
+        <ul class="checks" id="checks-ok"></ul>
+      </details>
+      <p class="sub check-note" id="check-note">장시간 노출 노이즈 감소(NR)는 끄고, RAW는 압축으로 두세요.</p>
+    </div>
+    <!-- 노트북: 윗줄 점검 결과 | 시험 사진+시작 버튼, 아랫줄 도구. 줄마다 높이가 같다 -->
+    <div class="check-photo">
+      <div class="card" id="card-test-photo">
+        <h2>시험 사진</h2>
+        <div class="test-photo">
+          <button class="test-thumb" id="test-photo-open" aria-label="시험 사진 크게 보기"><img id="test-photo" alt="" hidden></button>
+          <div>
+            <p class="test-words" id="test-words">시험 촬영을 누르면 여기에 나옵니다</p>
+            <p class="sub" id="test-meta"></p>
+          </div>
+        </div>
+      </div>
+      <div class="card start-bar">
+        <div class="actions two" id="start-buttons">
+          <button class="btn" id="btn-capture">시험 촬영</button>
+          <button class="btn primary" id="btn-start">촬영 시작</button>
+        </div>
+        <div class="sub" id="start-running" hidden>촬영 중 — 모니터에서 멈출 수 있습니다</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>도구</h2>
+      <div class="actions two">
+        <button class="btn" id="btn-reconnect">다시 연결</button>
+        <button class="btn" id="btn-camera-time">카메라 시계 맞추기</button>
+      </div>
+      <div class="kv"><span>컨트롤러 시각</span><span id="check-time-source">—</span></div>
+      <div class="sub">카메라 시계 맞추기는 컨트롤러 시각을 카메라에 넣습니다. 사진에 적히는 시각이 이걸로 맞습니다.</div>
+    </div>
+  </section>
+
+  <!-- 설정 (웹화면 계획 6장) -->
+  <section id="settings" class="tab" hidden>
+    <div class="run-banner" id="settings-running" hidden>촬영 중 — 저장하면 다음 컷부터 적용</div>
+    <form id="settings-form" autocomplete="off">
+      <!-- 묶음 넷 (화면 재구성 계획서 2장). 모두 가로 전체 -->
+      <div class="settings-grid">
+        <details class="card group" id="g-basic" open>
+          <summary><span class="g-title">촬영 기본</span><span class="sub g-sum" id="sum-basic"></span></summary>
+          <div class="g-cols">
+          <div>
+          <h2>촬영 방식</h2>
+          <!-- 셔터를 누가 누르나 × 노출을 누가 맞추나. 이름 붙인 방식 넷 대신 두 가지를 따로 고른다 -->
+          <div class="modes" id="modes">
+            <div class="mode-row" role="radiogroup" aria-label="셔터">
+              <span class="mode-k">셔터</span>
+              <div class="segmented">
+                <label><input type="radio" name="trigger" value="usb"><span>컨트롤러</span></label>
+                <label><input type="radio" name="trigger" value="external"><span>릴리즈</span></label>
+              </div>
+            </div>
+            <div class="mode-row" role="radiogroup" aria-label="노출">
+              <span class="mode-k">노출</span>
+              <div class="segmented">
+                <label><input type="radio" name="exposure_by" value="controller"><span>컨트롤러</span></label>
+                <label><input type="radio" name="exposure_by" value="camera"><span>카메라</span></label>
+              </div>
+            </div>
+          </div>
+          <p class="sub warn-t" id="mode-lock" hidden>촬영 방식은 멈춰야 바꿀 수 있습니다</p>
+          <p class="sub" id="mode-line"></p>
+          </div>
+          <div>
+          <label class="field"><span>인터벌 (초)</span><input name="interval_s" type="number" inputmode="numeric" min="1" step="1"></label>
+          <div class="ibar" id="interval-bar" aria-hidden="true"></div>
+          <p class="sub" id="interval-line"></p>
+          <p class="sub" id="interval-ramp-link" hidden></p>
+          <div class="row3">
+            <label class="field"><span>찍을 컷 수</span><input name="planned_shots" type="number" inputmode="numeric" min="1" step="1"></label>
+            <label class="field"><span>찍는 시간 (분)</span><input id="planned-minutes" type="number" inputmode="numeric" min="1" step="1"></label>
+            <label class="field"><span>영상 fps</span><input name="fps" type="number" inputmode="numeric" min="1" step="1"></label>
+          </div>
+          <p class="sub" id="plan-line"></p>
+          </div>
+          </div>
+        </details>
+
+        <details class="card group" id="g-exposure">
+          <summary><span class="g-title">노출 따라가기</span><span class="sub g-sum" id="sum-exposure"></span></summary>
+          <div class="g-cols three">
+          <div>
+          <h2>조정 순서</h2>
+          <ul class="order" id="order"></ul>
+          <div class="sub" id="order-help"></div>
+          </div>
+          <div>
+          <h2>한계값</h2>
+          <div id="limit-bars"></div>
+          <!-- 값은 이 select들이 쥔다. 보이는 건 위 막대 -->
+          <div class="limits" hidden>
+            <span>셔터</span><select name="shutter_min" aria-label="셔터 최소"></select><span class="tilde">~</span><select name="shutter_max" aria-label="셔터 최대"></select>
+            <span>조리개</span><select name="f_min" aria-label="조리개 최소 (가장 열림)"></select><span class="tilde">~</span><select name="f_max" aria-label="조리개 최대 (가장 조임)"></select>
+            <span>ISO</span><select name="iso_min" aria-label="ISO 최소"></select><span class="tilde">~</span><select name="iso_max" aria-label="ISO 최대"></select>
+          </div>
+          <p class="sub" id="caps-note"></p>
+          </div>
+          <div>
+            <label class="field"><span>민감도</span>
+              <select name="sensitivity">
+                <option value="high">높음 — 빨리 따라감</option>
+                <option value="normal">보통</option>
+                <option value="low">낮음 — 천천히, 구름·차 불빛에 덜 흔들림</option>
+              </select>
+            </label>
+            <label class="field"><span>오버헤드 (초)</span><input name="overhead_s" type="number" inputmode="decimal" min="0.1" step="0.01"></label>
+          </div>
+          </div>
+        </details>
+
+        <details class="card group" id="g-etc">
+          <summary><span class="g-title">그 밖에</span><span class="sub g-sum" id="sum-etc"></span></summary>
+          <div class="row2">
+            <label class="field"><span>시작 밝기 목표 (EV, 0 = 18% 회색)</span><input name="target_ev" type="number" inputmode="decimal" step="0.1"></label>
+            <label class="field"><span>컨트롤러에 남길 JPG 장수</span><input name="jpg_keep" type="number" inputmode="numeric" min="5" step="1"></label>
+          </div>
+          <div id="stop-on-missed">
+            <label class="switch"><input type="checkbox" name="stop_on_missed"><span>한 장이라도 빠지면 멈춤</span></label>
+            <p class="sub">끊기거나 컨트롤러가 꺼져 셔터를 못 누르면 촬영을 멈춥니다. 끄면 다시 붙은 뒤 이어 찍습니다 (영상에 구멍이 남음).</p>
+          </div>
+          <!-- 화면 색은 이 기기의 보기 방식 — 저장 대상이 아니다. 누르면 바로 바뀐다 -->
+          <div class="view-pick">
+            <span class="sub">화면 색</span>
+            <div class="segmented">
+              <label><input type="radio" name="theme" value="dark"><span>다크</span></label>
+              <label><input type="radio" name="theme" value="light"><span>라이트</span></label>
+              <label><input type="radio" name="theme" value="auto"><span>폰 따라</span></label>
+            </div>
+          </div>
+          <p class="sub">이 기기에만 적용됩니다. 누르면 바로 바뀝니다.</p>
+          <div class="reset-all">
+            <button class="btn danger" id="btn-defaults" type="button">모든 설정을 기본값으로</button>
+            <p class="sub">칸만 채웁니다. [저장]을 눌러야 적용됩니다. 화면 색은 그대로입니다.</p>
+          </div>
+        </details>
+
+        <details class="card group" id="g-night">
+          <summary><span class="g-title">밤 시간표</span><span class="sub g-sum" id="sum-night"></span></summary>
+          <div>
+            <div class="times">
+              <label class="field"><span>위도</span><input name="latitude" type="number" inputmode="decimal" step="0.0001" min="-90" max="90"></label>
+              <label class="field"><span>경도</span><input name="longitude" type="number" inputmode="decimal" step="0.0001" min="-180" max="180"></label>
+            </div>
+            <p class="sub">촬영지 좌표입니다. 기본값은 옥천군입니다. 100km 틀려도 결과는 몇 분 차이라 대충 넣어도 됩니다.</p>
+            <p class="sub" id="sun-line" style="white-space: pre-line"></p>
+          </div>
+          <div class="sky-style">
+            <span class="sub">막대 모양</span>
+            <div class="segmented">
+              <label><input type="radio" name="sky_style" value="over"><span>겹쳐서</span></label>
+              <label><input type="radio" name="sky_style" value="lanes"><span>줄로</span></label>
+            </div>
+          </div>
+          <div class="sky-show">
+            <span class="sub">밤하늘 표시</span>
+            <label class="switch"><input type="checkbox" name="sky_show" value="curve"><span>높이 곡선</span></label>
+            <label class="switch"><input type="checkbox" name="sky_show" value="stars"><span>별 무늬</span></label>
+            <label class="switch"><input type="checkbox" name="sky_show" value="moonlit"><span>달밤</span></label>
+            <label class="switch"><input type="checkbox" name="sky_show" value="milky"><span>은하수</span></label>
+          </div>
+          <p class="sub">높이 곡선 = 달·은하수가 얼마나 높이 뜨나 · 별 무늬 = 달 없는 암흑 · 달밤 = 달 떠 있는 밤을 살짝 밝게 · 은하수 = 은하수가 뜬 시간. 복잡하면 끄십시오. 이 기기에서만 바뀌고 촬영에는 영향이 없습니다.</p>
+          <div class="times">
+            <label class="field"><span>촬영 시작</span><input name="planned_start" type="time"></label>
+          </div>
+          <p class="sub" id="shoot-line"></p>
+          <div id="settings-daybar"></div>
+          <div class="night-three">
+            <div class="night-part" id="card-ramp">
+              <label class="switch"><input type="checkbox" name="reference_ramp"><span>기준밝기 랩핑</span></label>
+              <div class="sw-body">
+                <p class="sub">해질녘에 목표 밝기를 조금씩 내려 영상이 천천히 어두워지게 합니다. 끄면 밤새 같은 밝기를 지킵니다.</p>
+                <div class="times">
+                  <label class="field"><span>시작</span><input name="reference_ramp_start" type="time"></label>
+                  <label class="field"><span>끝</span><input name="reference_ramp_end" type="time"></label>
+                </div>
+                <label class="field"><span>끝까지 갈 밝기 (EV, 음수 = 어두워짐)</span><input name="reference_ramp_ev" type="number" inputmode="decimal" step="0.1" min="-10" max="10"></label>
+                <label class="switch"><input type="checkbox" name="reference_ramp_dawn"><span>새벽에 되돌리기</span></label>
+                <div class="times">
+                  <label class="field"><span>새벽 시작</span><input name="reference_ramp_dawn_start" type="time"></label>
+                  <label class="field"><span>새벽 끝</span><input name="reference_ramp_dawn_end" type="time"></label>
+                </div>
+                <button class="btn fill" type="button" data-fill="reference_ramp">시간 알아서 채우기</button>
+                <p class="sub fill-msg"></p>
+              </div>
+              <p class="sub" id="ramp-line"></p>
+            </div>
+            <div class="night-part" id="card-interval-ramp">
+              <label class="switch"><input type="checkbox" name="interval_ramp"><span>간격 랩핑</span></label>
+              <div class="sw-body">
+                <p class="sub">밤이 되면 간격을 늘려 배터리와 카드를 아끼고 더 긴 노출을 씁니다. <b>컨트롤러가 셔터를 누를 때만</b> 됩니다.</p>
+                <div class="times">
+                  <label class="field"><span>시작</span><input name="interval_ramp_start" type="time"></label>
+                  <label class="field"><span>끝</span><input name="interval_ramp_end" type="time"></label>
+                </div>
+                <label class="field"><span>끝에서의 간격 (초)</span><input name="interval_ramp_to_s" type="number" inputmode="numeric" min="1" step="1"></label>
+                <label class="switch"><input type="checkbox" name="interval_ramp_dawn"><span>새벽에 되돌리기</span></label>
+                <div class="times">
+                  <label class="field"><span>새벽 시작</span><input name="interval_ramp_dawn_start" type="time"></label>
+                  <label class="field"><span>새벽 끝</span><input name="interval_ramp_dawn_end" type="time"></label>
+                </div>
+                <button class="btn fill" type="button" data-fill="interval_ramp">시간 알아서 채우기</button>
+                <p class="sub">알아서 채우면 암흑 5분 전에 끝나고 암흑 끝 5분 뒤에 시작합니다 — 야간 고정 전에 셔터를 늘릴 틈입니다.</p>
+                <p class="sub fill-msg"></p>
+              </div>
+              <p class="sub" id="interval-ramp-line"></p>
+            </div>
+            <div class="night-part" id="card-night-lock">
+              <label class="switch"><input type="checkbox" name="night_lock_scheduled"><span>야간 고정 예약</span></label>
+              <div class="sw-body">
+                <div class="times">
+                  <label class="field"><span>시작</span><input name="night_lock_start" type="time"></label>
+                  <label class="field"><span>끝</span><input name="night_lock_end" type="time"></label>
+                </div>
+                <div class="fill-row">
+                  <button class="btn fill" type="button" data-fill="night_lock">암흑 전체로</button>
+                  <button class="btn fill" type="button" data-fill="night_lock_moonless">달 없을 때만</button>
+                </div>
+                <p class="sub">프로그램을 켤 때마다 오늘의 암흑 전체로 자동으로 맞춥니다. 달 없을 때만: 초승달이라도 떠 있는 동안은 고정하지 않습니다 (다음에 켜면 다시 암흑 전체로 바뀝니다).</p>
+                <p class="sub fill-msg"></p>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="save-bar" id="save-bar">
+        <span class="sub" id="save-msg"></span>
+        <button class="btn" id="btn-revert" type="button" hidden>되돌리기</button>
+        <button class="btn primary" id="btn-save" type="submit" disabled>저장</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 컨트롤러 (웹화면 계획 7장) -->
+  <section id="controller" class="tab" hidden>
+    <h1 class="screen-title">컨트롤러</h1>
+    <div class="card temp-card">
+      <div class="temp" id="controller-temp">—</div>
+      <div class="sub" id="controller-temp-text"></div>
+    </div>
+    <div class="card">
+      <div class="kv"><span>느려짐</span><span id="controller-throttle">—</span></div>
+      <div class="kv"><span>전원</span><span id="controller-power">—</span></div>
+      <div class="kv" id="controller-battery-row" hidden><span>배터리</span><span id="controller-battery">—</span></div>
+    </div>
+    <div class="card" id="controller-meters"></div>
+    <div class="card" id="controller-power-card" hidden>
+      <div class="actions two">
+        <button class="btn" id="btn-reboot">컨트롤러 다시 켜기</button>
+        <button class="btn danger" id="btn-shutdown">컨트롤러 끄기</button>
+      </div>
+      <div class="sub" id="controller-power-msg"></div>
+    </div>
+  </section>
+
+  <!-- 정보: 이 앱이 무엇인지, 쓰는 순서, 함께 든 것, 후원 -->
+  <section id="about" class="tab" hidden>
+    <h1 class="screen-title">정보</h1>
+    <div class="card about">
+      <img src="/static/icon-192.png" alt="" width="72" height="72">
+      <h2>LapsePilot</h2>
+      <p class="sub">버전 <span id="about-version">—</span></p>
+      <p>소니 카메라 타임랩스 컨트롤러입니다. 카메라를 USB로 꽂아 두면 정한 간격으로 찍고, 빛이 바뀌는 만큼 셔터·조리개·ISO를 바꿉니다. 폰이나 컴퓨터 브라우저로 보고 다룹니다.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/diopterme/LapsePilot" target="_blank" rel="noopener">소스 코드</a>
+        <a class="btn primary" href="https://github.com/sponsors/diopterme" target="_blank" rel="noopener">♥ 후원하기</a>
+      </div>
+      <p class="sub">무료입니다. 시간을 아껴 줬다면 후원해 주세요.<br>github.com/sponsors/diopterme</p>
+    </div>
+    <div class="card">
+      <h2>쓰는 순서</h2>
+      <ol class="about-steps">
+        <li><b>설정</b> 인터벌, 찍을 컷 수, 노출 한계값을 정합니다.</li>
+        <li><b>점검</b> [전체 점검]을 누르고 빨간 ✕가 없게 카메라를 맞춘 뒤 [촬영 시작]을 누릅니다.</li>
+        <li><b>모니터</b> 마지막 사진, 다음 노출 변화, 끝나는 시각을 봅니다.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>함께 들어 있는 것</h2>
+      <div class="kv"><span>libgphoto2</span><span>LGPL-2.1</span></div>
+      <p class="sub">소니 SDK가 없을 때 카메라를 다룹니다. 원래 코드는 GitHub Releases에 있습니다.</p>
+      <div class="kv"><span>소니 Camera Remote SDK</span><span>소니 라이선스</span></div>
+      <p class="sub">직접 넣었을 때만 씁니다. 이 앱에는 들어 있지 않습니다.</p>
+    </div>
+    <p class="sub about-maker">MIT 자유 소프트웨어, 보증 없음.<br><a href="https://www.diopter.me" target="_blank" rel="noopener">diopter.me</a>가 퇴근하고 만들었습니다.</p>
+  </section>
+
+  <!-- 와이파이: 목록 와이파이에 순서대로 붙고, 없으면 자체 와이파이 (lapsepilot/wifi.py) -->
+  <section id="wifi" class="tab" hidden>
+    <h1 class="screen-title">와이파이</h1>
+    <div class="card">
+      <h2>지금</h2>
+      <p class="wifi-now" id="wifi-now">—</p>
+      <p class="sub" id="wifi-addr"></p>
+      <p class="sub warn-t" id="wifi-wait" hidden></p>
+      <p class="bad-t" id="wifi-error" hidden></p>
+      <p class="sub warn-t" id="wifi-no-ap" hidden>자체 와이파이가 아직 없습니다 — 아래 "자체 와이파이"에서 만드세요</p>
+      <button class="btn wide" id="btn-wifi-retry" hidden>목록 다시 찾기</button>
+    </div>
+    <div class="card">
+      <h2>방식</h2>
+      <div class="segmented">
+        <label><input type="radio" name="wifi_mode" value="list"><span>목록 먼저</span></label>
+        <label><input type="radio" name="wifi_mode" value="ap"><span>늘 자체 와이파이</span></label>
+      </div>
+      <p class="sub">목록 먼저: 켜질 때 목록 순서대로 붙고, 하나도 없으면 바로 자체 와이파이. 쓰다 끊기면 5분 기다렸다가 자체 와이파이. 다음에 켤 때부터 적용됩니다.</p>
+    </div>
+    <div class="card">
+      <h2>붙을 와이파이 <span class="sub">위가 먼저</span></h2>
+      <ol class="wifi-list" id="wifi-list"></ol>
+    </div>
+    <div class="card">
+      <h2>목록에 넣기</h2>
+      <button class="btn wide" id="btn-wifi-scan">주변 찾기</button>
+      <ul class="wifi-found" id="wifi-found"></ul>
+      <label class="field"><span>이름 (주변 찾기에서 누르거나 직접 쓰기)</span><input id="wifi-ssid" type="text" autocomplete="off" maxlength="32"></label>
+      <label class="field"><span>비밀번호 (없으면 비워 두세요)</span><input id="wifi-psk" type="password" autocomplete="new-password" maxlength="63"></label>
+      <button class="btn primary wide" id="btn-wifi-save">목록에 넣기</button>
+    </div>
+    <div class="card">
+      <h2>자체 와이파이 <span class="sub">목록 와이파이가 없을 때 컨트롤러가 직접 만드는 와이파이</span></h2>
+      <label class="field"><span>이름</span><input id="ap-ssid" type="text" autocomplete="off" maxlength="32"></label>
+      <label class="field"><span id="ap-psk-label">비밀번호 (8자 이상)</span><input id="ap-psk" type="password" autocomplete="new-password" maxlength="63"></label>
+      <p class="sub">저장해도 지금 켜진 자체 와이파이는 그대로입니다. 컨트롤러를 다시 켜면 새 이름·비밀번호로 바뀝니다.</p>
+      <button class="btn primary wide" id="btn-ap-save">저장</button>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<dialog id="ask">
+  <form method="dialog">
+    <p id="ask-text" class="ask-text"></p>
+    <p id="ask-detail" class="sub"></p>
+    <div class="actions two">
+      <button class="btn" value="cancel">취소</button>
+      <button class="btn primary" id="ask-ok" value="ok">확인</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="nudge-dialog">
+  <h3>기준 밝기</h3>
+  <!-- 눈금: 지금 기준 · 최근 밝기 · 새 값을 한 줄에. 범위는 시작 기준 ±3 (서버 한도와 같다) -->
+  <div class="nudge-scale" id="nudge-scale" aria-hidden="true"></div>
+  <div class="nudge-ticks"><span id="nudge-lo"></span><span id="nudge-base"></span><span id="nudge-hi"></span></div>
+  <div class="nudge">
+    <button class="btn" id="btn-nudge-down" aria-label="0.3 낮추기">−0.3</button>
+    <input id="nudge-ev" type="number" step="0.1" inputmode="decimal" aria-label="새 기준 밝기 (EV)">
+    <button class="btn" id="btn-nudge-up" aria-label="0.3 올리기">+0.3</button>
+  </div>
+  <div class="nudge-chips">
+    <button class="chip ok" id="btn-nudge-avg">최근 밝기로 <b id="nudge-avg"></b></button>
+    <button class="chip" id="btn-nudge-base">시작 때로 <b id="nudge-base-v"></b></button>
+  </div>
+  <p class="nudge-what" id="nudge-what"></p>
+  <p class="sub" id="nudge-note"></p>
+  <div class="actions two">
+    <button class="btn" id="btn-nudge-cancel">취소</button>
+    <button class="btn primary" id="btn-nudge-ok">적용</button>
+  </div>
+</dialog>
+
+<dialog id="exposure-dialog">
+  <h3>다음 컷 노출</h3>
+  <div id="exposure-rows"></div>
+  <div class="exp-total"><span class="sub">밝기</span><b id="exposure-total"></b></div>
+  <p class="sub">다음 사진이 들어온 직후 한 번에 바꿉니다. 기준 밝기도 바꾼 만큼 같이 옮깁니다.</p>
+  <div class="actions two">
+    <button class="btn" id="btn-exposure-reset">처음대로</button>
+    <button class="btn primary" id="btn-exposure-ok">다음 컷에 적용</button>
+  </div>
+  <button class="link" id="btn-exposure-cancel">닫기</button>
+</dialog>
+
+<dialog id="photo-big" class="photo-big">
+  <form method="dialog"><button class="photo-close" aria-label="닫기"><img id="photo-big-img" alt=""></button></form>
+</dialog>
+
+<dialog id="start-dialog">
+  <h3>촬영 시작</h3>
+  <div id="start-body"></div>
+  <p class="bad-t" id="start-warn"></p>
+  <div class="actions two">
+    <button class="btn" id="btn-start-cancel">취소</button>
+    <button class="btn primary" id="btn-start-go">시작</button>
+  </div>
+  <p class="sub" id="start-msg"></p>
+</dialog>
+
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

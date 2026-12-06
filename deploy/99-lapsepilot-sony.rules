@@ -1,0 +1,12 @@
+# /etc/udev/rules.d/99-lapsepilot-sony.rules
+# ① 소니 카메라를 관리자 권한 없이 열 수 있게 한다 (CrSDK도 서버(ptp_session)도 libusb로 연다)
+# ② 데스크톱의 카메라 자동 잡기(gvfs-gphoto2)를 끈다 — 우리보다 먼저 카메라를 잡으면 연결이 0x8208로 실패한다
+#
+# 설치: sudo install -m 644 99-lapsepilot-sony.rules /etc/udev/rules.d/
+#       sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# 0x054C = Sony. 모델을 안 가린다 — a7R4 말고 다른 기종을 꽂아도 그대로 먹는다
+SUBSYSTEM=="usb", ATTR{idVendor}=="054c", MODE="0660", GROUP="lapsepilot", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="054c", ENV{ID_GPHOTO2}="0", ENV{GPHOTO2_DRIVER}="", ENV{ID_MTP_DEVICE}="0"
+# 소니 SDK 없이 gphoto2로 찍을 때는 다른 회사 카메라도 온다 — USB 카메라(PTP) 꼴이면 같이 연다
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:060101:*", MODE="0660", GROUP="lapsepilot", TAG+="uaccess"

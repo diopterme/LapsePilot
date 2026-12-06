@@ -1,0 +1,21 @@
+[Unit]
+Description=LapsePilot timelapse controller
+After=network.target
+
+[Service]
+Type=simple
+User=lapsepilot
+Group=lapsepilot
+WorkingDirectory=/opt/lapsepilot
+# 데몬 고르기·폴더·번호는 start.sh에. 80번: 주소에 :47811을 안 붙이려고. 1024 밑은 보통 root만 열 수 있어 권한만 따로 받는다
+ExecStart=/opt/lapsepilot/deploy/start.sh
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+Restart=always
+RestartSec=5
+# CrSDK의 .so는 빌드 때 데몬 옆에 복사되고 데몬이 제 옆에서 찾는다 (CMake RPATH) — ARM·PC 공통
+# 데몬이 카메라 세션을 정리할 시간 (SDK 안에서 최대 43초 걸린 적 있다)
+TimeoutStopSec=90
+KillSignal=SIGINT
+
+[Install]
+WantedBy=multi-user.target

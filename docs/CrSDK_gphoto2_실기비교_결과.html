@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrSDK gphoto2 실기 비교</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dee4;--soft:#eef0f3;--text:#1c2128;--sub:#57606a;
+      --app:#8250df;--appbg:#f3eefe;--mid:#0969da;--midbg:#ddf4ff;--cam:#1a7f37;--cambg:#e9f7ee;
+      --bad:#cf222e;--badbg:#fdecec;--warn:#9a6700;--warnbg:#fff8e5;--gp:#bc4c00;--gpbg:#fff1e5}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--soft:#21262d;--text:#e6edf3;--sub:#8b949e;
+      --app:#a371f7;--appbg:#271a45;--mid:#58a6ff;--midbg:#0c2d4a;--cam:#3fb950;--cambg:#0f2a18;
+      --bad:#f85149;--badbg:#2d1214;--warn:#d29922;--warnbg:#2b2111;--gp:#f0883e;--gpbg:#2e1a0b}}
+*{box-sizing:border-box}
+body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--sub);font-size:13px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+.card.main{border:2px solid var(--cam)}
+.card h2{font-size:17px;margin:0 0 6px}
+.concl{font-size:15.5px;font-weight:700;margin:0 0 12px}
+.big{font-size:19px;font-weight:700;margin:0 0 12px;line-height:1.5}
+p{margin:0 0 8px}
+ul{margin:0;padding-left:22px} li{margin:6px 0}
+.note{color:var(--sub);font-size:12.5px;margin-top:10px}
+code{background:var(--soft);border-radius:4px;padding:1px 5px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* 결론 세 칸 */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.three>div{border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+.three b{display:block;font-size:15px;margin-bottom:4px}
+.ok{background:var(--cambg);border-color:var(--cam)!important}
+.eq{background:var(--midbg);border-color:var(--mid)!important}
+.wa{background:var(--warnbg);border-color:var(--warn)!important}
+
+/* 찍힘 점 */
+.shots{display:grid;grid-template-columns:150px 1fr 70px;gap:8px 12px;align-items:center;font-size:14px}
+.shots .lab{font-weight:700}
+.shots .lab small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.d{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.d.o{background:var(--cam);color:#fff}
+.d.x{background:var(--badbg);color:var(--bad);border:2px solid var(--bad)}
+.d.s{outline:3px solid var(--warn);outline-offset:1px}
+.cnt{font-weight:700;text-align:right}
+.cnt.good{color:var(--cam)} .cnt.bad{color:var(--bad)}
+.sep{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0}
+
+/* 시간 막대 */
+.tl{position:relative;margin:6px 0 4px}
+.tlrow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:10px 0}
+.tlrow .lab{font-size:13px;font-weight:700}
+.track{position:relative;height:34px;background:var(--soft);border-radius:6px}
+.bar{position:absolute;top:4px;height:26px;border-radius:5px;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.b-exp{background:var(--cam);color:#fff}
+.b-proc{background:var(--mid);color:#fff}
+.b-rev{background:repeating-linear-gradient(45deg,var(--badbg),var(--badbg) 6px,transparent 6px,transparent 12px);border:2px solid var(--bad);color:var(--bad)}
+.mark{position:absolute;top:-6px;bottom:-6px;width:0;border-left:3px solid var(--app)}
+.mark span{position:absolute;top:-20px;left:-30px;width:60px;text-align:center;font-size:11.5px;font-weight:700;color:var(--app)}
+.mark.bad{border-color:var(--bad)} .mark.bad span{color:var(--bad)}
+.axis{display:grid;grid-template-columns:120px 1fr;gap:10px}
+.ticks{position:relative;height:18px;font-size:11px;color:var(--sub)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+
+/* 표 */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600}
+td.c{color:var(--mid);font-weight:600} td.g{color:var(--gp);font-weight:600}
+.same{color:var(--cam);font-weight:700}
+
+/* 순서 그림 (이전 문서와 같은 3줄 레인) */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two h3{font-size:15.5px;margin:0 0 6px}
+.seq{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lanes{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;font-weight:700;font-size:13.5px}
+.lanes div{padding:9px 4px}
+.l-app{background:var(--appbg);color:var(--app)} .l-mid{background:var(--midbg);color:var(--mid)} .l-cam{background:var(--cambg);color:var(--cam)}
+.rows{position:relative;background:
+  linear-gradient(90deg,transparent calc(16.66% - 1px),var(--line) calc(16.66% - 1px),var(--line) calc(16.66% + 1px),transparent calc(16.66% + 1px),
+  transparent calc(50% - 1px),var(--line) calc(50% - 1px),var(--line) calc(50% + 1px),transparent calc(50% + 1px),
+  transparent calc(83.33% - 1px),var(--line) calc(83.33% - 1px),var(--line) calc(83.33% + 1px),transparent calc(83.33% + 1px))}
+.row{display:grid;grid-template-columns:repeat(6,1fr);padding:7px 0;align-items:center;min-height:44px}
+.msg{position:relative;font-size:12.5px;text-align:center;padding-bottom:9px;font-weight:600}
+.msg::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:currentColor}
+.msg.r::before{content:"";position:absolute;right:-1px;bottom:-2px;border:5px solid transparent;border-left:8px solid currentColor}
+.msg.l::before{content:"";position:absolute;left:-1px;bottom:-2px;border:5px solid transparent;border-right:8px solid currentColor}
+.c-app{color:var(--app)} .c-mid{color:var(--mid)} .c-cam{color:var(--cam)} .c-bad{color:var(--bad)}
+.self{grid-column:span 2;font-size:12.5px;border-radius:6px;padding:5px 8px;margin:0 6px;text-align:center;font-weight:600}
+.self.app{background:var(--appbg);color:var(--app)} .self.mid{background:var(--midbg);color:var(--mid)} .self.cam{background:var(--cambg);color:var(--cam)}
+.self.bad{background:var(--badbg);color:var(--bad);outline:2px dashed var(--bad);outline-offset:2px}
+.tm{font-size:11px;color:var(--sub);font-weight:400}
+.sp2{grid-column:span 2}.sp3{grid-column:span 3}.sp4{grid-column:span 4}.gap{grid-column:span 1}
+details{margin-top:6px} summary{cursor:pointer;color:var(--sub);font-size:13.5px}
+@media (max-width:760px){.three,.two{grid-template-columns:1fr}.shots{grid-template-columns:1fr}.cnt{text-align:left}
+  .tlrow,.axis{grid-template-columns:70px 1fr}.msg,.self{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>CrSDK와 gphoto2 실기 비교 결과</h1>
+<div class="sub">2026-10-02 · a7R5 · USB · 셔터 8초 · 같은 카메라, 같은 설정, 같은 순서로 두 방식을 번갈아 돌림</div>
+
+<div class="card main">
+  <p class="big">셔터 8초에 간격 9초(오버헤드 1초)는 두 방식 모두 됩니다.<br>단, 카메라의 <span style="color:var(--bad)">자동 리뷰를 꺼야</span> 합니다.</p>
+  <div class="three">
+    <div class="ok"><b>9초 간격: 둘 다 됨</b>자동 리뷰를 끄면 CrSDK 12/12, gphoto2 12/12장이 찍혔습니다.</div>
+    <div class="eq"><b>오버헤드: 거의 같음</b>누른 뒤 사진이 오기까지 CrSDK 8.70~8.81초, gphoto2 8.70~8.76초였습니다. 오버헤드로는 어느 쪽을 고를 이유가 없습니다.</div>
+    <div class="wa"><b>지난 실패 원인: 자동 리뷰</b>자동 리뷰가 2초로 켜져 있으면 두 방식 모두 한 장씩 건너뜁니다. 프로그램 문제가 아니었습니다.</div>
+  </div>
+  <p class="note" style="margin-top:12px">그래서 셋 중 무엇을 고를지(CrSDK만 / gphoto2만 / 둘 다)는 오버헤드가 아니라 <b>기능 차이</b>로 정하면 됩니다. 기능 차이는 아래 “기능 비교”에 있습니다.</p>
+</div>
+
+<div class="card">
+  <h2>찍혔나 — 12번 눌러서 몇 장 찍혔나</h2>
+  <p class="concl">자동 리뷰가 켜져 있으면 둘 다 한 장 걸러 한 장. 끄면 둘 다 전부 찍힘.</p>
+  <div class="shots">
+    <div class="lab">CrSDK<small>자동 리뷰 2초</small></div>
+    <div class="dots"><span class="d o">○</span><span class="d x">✕</span><span class="d o">○</span><span class="d x">✕</span><span class="d o">○</span><span class="d x">✕</span><span class="d o">○</span><span class="d x">✕</span><span class="d o">○</span><span class="d o">○</span><span class="d o">○</span><span class="d x">✕</span></div>
+    <div class="cnt bad">7 / 12</div>
+    <div class="lab">gphoto2<small>자동 리뷰 2초</small></div>
+    <div class="dots"><span class="d o">○</span><span class="d x">✕</span><span class="d o">○</span><span class="d x">✕</span><span class="d o">○</span><span class="d x">✕</span><span class="d o">○</span><span class="d x">✕</span><span class="d o">○</span><span class="d x">✕</span><span class="d o">○</span><span class="d x">✕</span></div>
+    <div class="cnt bad">6 / 12</div>
+    <div class="sep"></div>
+    <div class="lab">CrSDK<small>자동 리뷰 끔</small></div>
+    <div class="dots"><span class="d o">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o s">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o s">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o s">○</span></div>
+    <div class="cnt good">12 / 12</div>
+    <div class="lab">gphoto2<small>자동 리뷰 끔</small></div>
+    <div class="dots"><span class="d o">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o s">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o s">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o">○</span><span class="d o s">○</span></div>
+    <div class="cnt good">12 / 12</div>
+  </div>
+  <div class="legend"><span><i style="background:var(--cam)"></i>찍힘</span><span><i style="background:var(--badbg);border:2px solid var(--bad)"></i>안 찍힘 (카메라가 셔터를 무시. 카드에도 없음)</span><span><i style="outline:3px solid var(--warn)"></i>이 사진을 받은 뒤 ISO를 바꿈</span></div>
+  <p class="note">✕는 사진이 늦게 온 것이 아닙니다. 카드 파일 번호가 빈칸 없이 이어져 있어, 카메라가 그 셔터를 아예 찍지 않은 것입니다.</p>
+</div>
+
+<div class="card">
+  <h2>왜 자동 리뷰가 막나 — 시간 그림</h2>
+  <p class="concl">사진이 8.75초쯤 오고, 다음 셔터는 9초에 누릅니다. 자동 리뷰가 켜져 있으면 그때 카메라가 아직 사진을 보여 주는 중이라 셔터를 무시합니다.</p>
+  <div class="tl">
+    <div class="axis"><div></div><div class="ticks">
+      <span style="left:0%">0초</span><span style="left:18.18%">2</span><span style="left:36.36%">4</span><span style="left:54.55%">6</span><span style="left:72.73%">8</span><span style="left:81.82%;color:var(--app);font-weight:700">9 다음 셔터</span><span style="left:100%">11</span>
+    </div></div>
+    <div class="tlrow"><div class="lab">자동 리뷰 2초 <span style="color:var(--bad)">✕</span></div>
+      <div class="track">
+        <div class="bar b-exp" style="left:0;width:72.73%">8초 노출</div>
+        <div class="bar b-proc" style="left:72.73%;width:6.82%"></div>
+        <div class="bar b-rev" style="left:79.55%;width:18.18%">리뷰 중</div>
+        <div class="mark bad" style="left:81.82%"></div>
+      </div>
+    </div>
+    <div class="tlrow"><div class="lab">자동 리뷰 끔 <span style="color:var(--cam)">○</span></div>
+      <div class="track">
+        <div class="bar b-exp" style="left:0;width:72.73%">8초 노출</div>
+        <div class="bar b-proc" style="left:72.73%;width:6.82%"></div>
+        <div class="mark" style="left:81.82%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="legend"><span><i style="background:var(--cam)"></i>노출</span><span><i style="background:var(--mid)"></i>찍힌 뒤 사진이 오기까지 (약 0.75초)</span><span><i style="border:2px solid var(--bad);background:var(--badbg)"></i>자동 리뷰 (약 2초)</span></div>
+  <p class="note">리뷰가 정확히 언제 시작하고 끝나는지는 재지 않았습니다. 그림의 리뷰 위치는 “설정값 2초”를 사진이 온 시점부터 놓은 것입니다. 한 장 걸러 찍히는 것은, 무시된 셔터 뒤에는 리뷰가 없어서 그다음 셔터가 들어가기 때문으로 보입니다.</p>
+</div>
+
+<div class="card">
+  <h2>순서 그림 — 자동 리뷰 끈 상태, 한 장</h2>
+  <p class="concl">시간은 실제로 잰 값입니다. 사진이 오는 시각은 두 방식이 거의 같습니다.</p>
+  <div class="two">
+    <div>
+      <h3 style="color:var(--mid)">CrSDK</h3>
+      <div class="seq">
+        <div class="lanes"><div class="l-app">테스트 앱</div><div class="l-mid">CrSDK</div><div class="l-cam">카메라</div></div>
+        <div class="rows">
+          <div class="row"><span class="gap"></span><span class="msg r c-app sp2">셔터 눌러 <span class="tm">0초</span></span></div>
+          <div class="row"><span class="sp3"></span><span class="msg r c-mid sp2">누름 → 뗌</span></div>
+          <div class="row"><span class="sp4"></span><span class="self cam">8초 노출</span></div>
+          <div class="row"><span class="gap"></span><span class="msg l c-mid sp2">찍혔다 <span class="tm">8.29~8.39초</span></span></div>
+          <div class="row"><span class="sp2"></span><span class="self mid">알아서 받아 저장</span></div>
+          <div class="row"><span class="gap"></span><span class="msg l c-mid sp2">사진 왔다 <span class="tm">8.70~8.81초</span></span></div>
+          <div class="row"><span class="gap"></span><span class="msg r c-app sp2">ISO 바꿔 (4장마다)</span></div>
+          <div class="row"><span class="gap"></span><span class="msg l c-mid sp2">받아들임 (1번에)</span></div>
+          <div class="row"><span class="gap"></span><span class="msg r c-app sp2">다음 셔터 <span class="tm">9초</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 style="color:var(--gp)">gphoto2</h3>
+      <div class="seq">
+        <div class="lanes"><div class="l-app">테스트 앱</div><div class="l-mid">gphoto2</div><div class="l-cam">카메라</div></div>
+        <div class="rows">
+          <div class="row"><span class="gap"></span><span class="msg r c-app sp2">셔터 눌러 <span class="tm">0초</span></span></div>
+          <div class="row"><span class="sp3"></span><span class="msg r c-mid sp2">반셔터·누름·뗌·뗌</span></div>
+          <div class="row"><span class="sp4"></span><span class="self cam">8초 노출</span></div>
+          <div class="row"><span class="sp3"></span><span class="msg r c-mid sp2">사진 있어? (0.2초마다)</span></div>
+          <div class="row"><span class="sp3"></span><span class="msg l c-cam sp2">있음 → 사진</span></div>
+          <div class="row"><span class="gap"></span><span class="msg l c-mid sp2">사진 왔다 <span class="tm">8.70~8.76초</span></span></div>
+          <div class="row"><span class="gap"></span><span class="msg r c-app sp2">ISO 바꿔 (4장마다)</span></div>
+          <div class="row"><span class="sp2"></span><span class="self mid">거절돼도 모름</span></div>
+          <div class="row"><span class="gap"></span><span class="msg r c-app sp2">다음 셔터 <span class="tm">9초</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note">gphoto2에는 “찍혔다” 알림이 없어서 그 줄이 없습니다.</p>
+</div>
+
+<div class="card">
+  <h2>숫자 비교 (자동 리뷰 끔, 9초 간격, 각 12장)</h2>
+  <p class="concl">사진이 오는 시각, ISO 바꾸기 모두 차이가 없습니다.</p>
+  <table>
+    <tr><th>항목</th><th style="color:var(--mid)">CrSDK</th><th style="color:var(--gp)">gphoto2</th><th></th></tr>
+    <tr><td>찍힌 장수</td><td class="c">12 / 12</td><td class="g">12 / 12</td><td class="same">같음</td></tr>
+    <tr><td>누른 뒤 사진이 오기까지</td><td class="c">8.70 ~ 8.81초</td><td class="g">8.70 ~ 8.76초</td><td class="same">거의 같음</td></tr>
+    <tr><td>노출 8초를 뺀 값 (오버헤드)</td><td class="c">0.70 ~ 0.81초</td><td class="g">0.70 ~ 0.76초</td><td class="same">거의 같음</td></tr>
+    <tr><td>“찍혔다” 알림</td><td class="c">8.29 ~ 8.39초에 옴</td><td class="g">없음</td><td>다름</td></tr>
+    <tr><td>ISO 바꾸기 → 다음 장 EXIF</td><td class="c">2번 모두 반영 (125, 100)</td><td class="g">1번 반영 (100)</td><td class="same">둘 다 됨</td></tr>
+    <tr><td>ISO 거절됐을 때 알림</td><td class="c">옴 (이번엔 거절 없음, 모두 1번에 받아들임)</td><td class="g">없음</td><td>다름</td></tr>
+  </table>
+  <p class="note">gphoto2의 ISO는 3번 보냈지만 첫 번은 카메라 값과 같은 값을 보낸 것이라 확인이 안 되고(제 테스트 코드가 시작 ISO를 잘못 가정), 마지막은 다음 장이 없어 확인이 안 됩니다. 실제로 확인된 것은 1번입니다.</p>
+</div>
+
+<div class="card">
+  <h2>기능 비교</h2>
+  <p class="concl">오버헤드가 같으므로 고르는 기준은 이것입니다. gphoto2에 없는 알림 2개는 큰 문제가 아닙니다.</p>
+  <table>
+    <tr><th>기능</th><th style="color:var(--mid)">CrSDK</th><th style="color:var(--gp)">gphoto2</th></tr>
+    <tr><td>“찍혔다” 알림</td><td class="c">있음</td><td class="g">없음 — <span class="same">큰 문제 아님</span> (아래)</td></tr>
+    <tr><td>설정 거절 알림</td><td class="c">있음 → 다시 보냄</td><td class="g">없음 — <span class="same">큰 문제 아님</span> (아래)</td></tr>
+    <tr><td>사진 받기</td><td class="c">SDK가 알아서</td><td class="g">프로그램이 계속 물어서 가져옴</td></tr>
+    <tr><td>케이블 뽑았다 꽂기</td><td class="c">SDK가 자동 재연결</td><td class="g">앱이 다시 연결하면 됨 (0.4~1.0초, 이전 테스트)</td></tr>
+    <tr><td>소니 말고 다른 카메라</td><td class="c">안 됨</td><td class="g">됨</td></tr>
+    <tr><td>지금 CamStation</td><td class="c">이걸로 만들어져 있음</td><td class="g">새로 붙여야 함</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>gphoto2에 없는 알림 2개 — 큰 문제 아님</h2>
+  <p class="concl">둘 다 CamStation이 이미 다른 방법으로 알고 있거나, 다른 방법으로 대신할 수 있습니다.</p>
+  <div class="two">
+    <div>
+      <h3>“찍혔다” 알림</h3>
+      <ul>
+        <li><b>앱은 이 알림을 오버헤드 표시에만 씁니다.</b> 촬영 흐름(누르기, 분석, 설정 바꾸기)에는 쓰지 않습니다.</li>
+        <li><b>대신:</b> “누른 시각 + 노출 시간”을 찍힌 시각으로 씁니다. 이전 측정 도구도 이렇게 했습니다.</li>
+        <li><b>더 좋게:</b> 셔터를 누르고 노출 시간(8초) 동안은 카메라에 묻지 않고, 8초 뒤부터 “사진 있어?”를 묻습니다. 사진은 8.7초쯤 오므로 몇 번만 물으면 되고, 카메라에 가는 요청이 크게 줄어듭니다.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>ISO 거절 알림</h3>
+      <ul>
+        <li><b>CamStation은 원래 다음 사진 EXIF로 확인합니다.</b> 알림이 없어도 바뀌었는지 압니다.</li>
+        <li><b>CrSDK도 결국 같습니다.</b> 다음 셔터 전까지 다시 보내도 계속 거절되면, 그 장은 예전 값으로 찍히고 다음 장 EXIF로 확인해 다시 반영합니다. gphoto2와 똑같습니다.</li>
+        <li><b>차이는 거절이 잠깐(1초 안쪽)일 때뿐:</b> CrSDK는 다시 보내 그 장에 맞추고, gphoto2는 한 장 늦게 맞춥니다.</li>
+        <li><b>이번 9초 간격 테스트에서 거절은 0번</b>이었습니다(두 방식 모두).</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">“8초 뒤부터 묻기”는 아직 실제로 돌려 보지 않았습니다. 이번 테스트는 누르자마자 0.2초마다 물었고, 그래도 CrSDK와 결과가 같았습니다.</p>
+</div>
+
+<div class="card">
+  <h2>아직 모르는 것</h2>
+  <ul>
+    <li><b>9초보다 짧게 되는지.</b> 8.5초도 돌렸지만, 앞 사진이 오기 전에 다음 셔터를 누르게 되어 제 테스트 코드가 제대로 세지 못했습니다. 결과를 버렸습니다. 사진이 8.7~8.8초에 오므로 바닥은 8.8~9초 사이로 보이지만, 재지는 않았습니다.</li>
+    <li><b>12장보다 오래 찍을 때.</b> 방식마다 12장씩 1번만 찍었습니다.</li>
+    <li><b>자동 리뷰를 켠 채로 되는 간격.</b> 재지 않았습니다.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>테스트 조건</h2>
+  <ul>
+    <li><b>카메라 설정</b> (CrSDK로 431개 전부 읽어 확인): M, 셔터 8", f/14, ISO 100, 초점 MF, 한 장 촬영, 전자 셔터, RAW 무손실(L), 장노출 노이즈 줄이기 꺼짐, PC 우선, 카드+PC 저장. 자동 리뷰만 2초 ↔ 끔으로 바꿨습니다.</li>
+    <li><b>찍는 방식 (CamStation과 같게):</b> 정해진 시각마다 셔터를 누릅니다. 안 찍혀도 다시 누르지 않습니다. 사진이 온 뒤 4장마다 ISO를 한 칸 바꾸고, 바뀌었는지는 다음 사진 EXIF로 확인합니다. 값을 되읽지 않습니다.</li>
+    <li><b>CrSDK:</b> CamStation 데몬(<code>camstationd</code>)을 그대로 사용했습니다.</li>
+    <li><b>gphoto2:</b> python-gphoto2 2.6.4. 사진 올 때까지 0.2초마다 묻고, 받은 뒤에는 다음 셔터까지 묻지 않습니다(이전 측정과 같음).</li>
+    <li><b>순서:</b> 리뷰 2초 상태 CrSDK → gphoto2 → 리뷰 끔 → CrSDK → gphoto2.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>지금 카메라 상태</h2>
+  <ul>
+    <li>자동 리뷰: 원래 값 <b>2초로 되돌려 놨습니다.</b></li>
+    <li>초점 MF, 셔터 8"는 테스트용 값 그대로입니다. 테스트 전 값은 AF-C, 1", ISO 50 + 노이즈 줄이기였습니다.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>개발용 메모</summary>
+  <div class="card" style="margin-top:8px;font-size:13.5px">
+    <ul>
+      <li>자동 리뷰 속성: CrSDK <code>CrDeviceProperty_AutoReview</code> = <code>0x01DC</code> (값 0=끔, 2/5/10초). gphoto2에서는 <code>/other/d17d</code> (선택지 10/5/2/0).</li>
+      <li>CamStation 데몬 <code>set_property</code>는 셔터·조리개·ISO·PC 우선만 바꿀 수 있어, 자동 리뷰는 gphoto2로 바꿨습니다.</li>
+      <li>결과 파일 (임시 폴더): <code>A_crsdk_9s.json</code>, <code>A_gp_9s.json</code> (리뷰 2초), <code>B_crsdk_9s.json</code>, <code>B_gp_9s.json</code> (리뷰 끔), <code>settings_now.json</code> (설정 전체)</li>
+      <li>CrSDK 사진 번호 CAM00366~372 (리뷰 2초, 7장), CAM00379~390 (리뷰 끔, 12장). gphoto2 DSC00373~378 (6장), DSC00391~402 (12장).</li>
+    </ul>
+  </div>
+</details>
+
+</div>
+</body>
+</html>

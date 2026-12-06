@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.JPG
+/CrSDK/
+.idea/
+.DS_Store
+.pytest_cache/
+*.egg-info/
+/data/
+!web/demo/photo.jpg
+!docs/readme/*.jpg
+/vendor/crsdk/
+/target/
+/release/
+
+# 만드는 과정의 글(질문지·계획서·검토, SDK 문서에서 옮긴 항목책) — 시놀로지 드라이브에만 둔다
+/notes/

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사진 빠짐 원인</title>
+<style>
+:root {
+  --bg: #f4f3ef; --card: #fcfcfb; --text: #0b0b0b; --text2: #52514e; --muted: #8a8984; --line: #e2e1dc;
+  --bar: #2a78d6; --bad: #d03b3b; --bad-soft: #fbe9e9; --good: #0b8a0b; --good-soft: #e7f5e7;
+  --warn: #b26b00; --warn-soft: #fbf1e1; --expo: #86b6ef; --gap-bad: #f2b8b8; --gap-good: #b5e0b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110; --card: #1a1a19; --text: #fff; --text2: #c3c2b7; --muted: #8f8e88; --line: #2e2e2c;
+    --bar: #3987e5; --bad: #e66767; --bad-soft: #3a2020; --good: #2fbf2f; --good-soft: #1d311d;
+    --warn: #e0a040; --warn-soft: #3a2e18; --expo: #256abf; --gap-bad: #7a2e2e; --gap-good: #2e6a2e;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111110; --card: #1a1a19; --text: #fff; --text2: #c3c2b7; --muted: #8f8e88; --line: #2e2e2c;
+  --bar: #3987e5; --bad: #e66767; --bad-soft: #3a2020; --good: #2fbf2f; --good-soft: #1d311d;
+  --warn: #e0a040; --warn-soft: #3a2e18; --expo: #256abf; --gap-bad: #7a2e2e; --gap-good: #2e6a2e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+.sub { color: var(--text2); margin: 0 0 24px; font-size: 14px; }
+h2 { font-size: 19px; margin: 0 0 14px; display: flex; gap: 10px; align-items: center; }
+.num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--text); color: var(--card); font-size: 14px; flex: none; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+p { margin: 0 0 10px; } p:last-child { margin-bottom: 0; }
+.muted { color: var(--text2); font-size: 14px; }
+.red { color: var(--bad); font-weight: 700; } .green { color: var(--good); font-weight: 700; }
+
+.answer { border: 2px solid var(--bad); }
+.answer ol { margin: 0; padding-left: 22px; font-size: 18px; line-height: 1.8; }
+.answer li { margin-bottom: 4px; }
+
+/* 그래프 */
+.chart-wrap { position: relative; }
+svg.chart { width: 100%; height: auto; display: block; }
+svg.chart text { fill: var(--muted); font-size: 11px; }
+svg.chart .grid { stroke: var(--line); }
+svg.chart .ok { fill: var(--bar); } svg.chart .miss { fill: var(--bad); }
+svg.chart .hit { fill: transparent; }
+svg.chart .lbl { fill: var(--bad); font-weight: 700; font-size: 12px; }
+.tip { position: absolute; pointer-events: none; background: var(--text); color: var(--card); font-size: 13px;
+  padding: 6px 10px; border-radius: 6px; white-space: nowrap; display: none; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text2); margin-top: 8px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+  margin-right: 6px; vertical-align: -1px; background: var(--c); }
+
+/* 시간 띠 */
+.lane { margin: 16px 0 36px; }
+.lane-title { font-weight: 600; margin-bottom: 6px; }
+.track { position: relative; height: 36px; background: var(--bg); border-radius: 6px; }
+.seg { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; font-size: 12px; display: flex;
+  align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; color: var(--text); }
+.seg.expo { background: var(--expo); justify-content: flex-start; padding-left: 8px; }
+.seg.gapbad { background: var(--gap-bad); font-weight: 700; }
+.seg.gapgood { background: var(--gap-good); font-weight: 700; }
+.press { position: absolute; top: -6px; bottom: -6px; width: 3px; border-radius: 2px; margin-left: -1px; }
+.press.ok { background: var(--good); } .press.no { background: var(--bad); }
+.press em { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); font-style: normal;
+  font-size: 12px; white-space: nowrap; font-weight: 700; }
+.press.ok em { color: var(--good); } .press.no em { color: var(--bad); }
+.key { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text2); }
+.key span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+  margin-right: 6px; vertical-align: -2px; background: var(--c); }
+
+.box { border-radius: 8px; padding: 12px 14px; margin: 12px 0 0; }
+.box.bad { background: var(--bad-soft); } .box.good { background: var(--good-soft); } .box.warn { background: var(--warn-soft); }
+
+/* 여유 판정 */
+.verdict { display: grid; gap: 8px; }
+.verdict > div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center;
+  border-radius: 8px; padding: 10px 14px; }
+.verdict .v1 { background: var(--bad-soft); } .verdict .v2 { background: var(--good-soft); }
+.verdict b.t { font-size: 18px; font-variant-numeric: tabular-nums; }
+
+/* 계산 비교 */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.compare > div { border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.compare h3 { margin: 0 0 8px; font-size: 16px; }
+.compare .calc { font-variant-numeric: tabular-nums; background: var(--bg); border-radius: 6px; padding: 8px 10px; margin: 8px 0; font-size: 15px; }
+@media (max-width: 600px) { .compare { grid-template-columns: 1fr; } .verdict > div { grid-template-columns: 1fr; gap: 2px; } }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--text2); font-weight: 600; }
+tr.miss td { color: var(--bad); font-weight: 600; }
+.table-scroll { overflow-x: auto; }
+details { margin-top: 12px; } summary { cursor: pointer; color: var(--text2); font-size: 14px; }
+
+.fix { display: grid; gap: 10px; }
+.fix > div { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--text2); margin-left: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>10월 4일 밤, 사진이 빠진 이유</h1>
+  <p class="sub">18:18 ~ 22:51 촬영 · 파이 촬영 기록 535컷과 카드 원본 532장을 한 장씩 맞춰 봄</p>
+
+  <section class="answer">
+    <ol>
+      <li>사진 <span class="red">9장</span>이 빠졌습니다. 모두 <b>간격 랩핑 중, 셔터가 한 칸 길어진 직후</b>입니다.</li>
+      <li>셔터가 길어진 직후엔 노출이 끝나고 다음 셔터까지 <span class="red">1.4초 정도</span>밖에 안 남았습니다.</li>
+      <li>카메라가 그 셔터를 <b>무시</b>했습니다. 카드에도 그 사진이 없습니다.</li>
+      <li>여유가 <span class="green">2.6초 이상</span>일 땐 한 장도 안 빠졌습니다.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span>언제 빠졌나</h2>
+    <p>막대 하나 = 사진 한 장. 높이 = 앞 사진과 몇 초 떨어져 찍혔나.</p>
+    <p>랩핑 중이라 막대가 조금씩 고르게 높아져야 합니다. <span class="red">빨간 막대</span>는 사이에 한 장이 빠져 두 배가 된 곳입니다.</p>
+    <div class="chart-wrap" id="chartWrap">
+      <svg class="chart" id="chart" role="img" aria-label="컷 95부터 170까지 사진 사이 간격. 18시 49분부터 4장, 19시 7분부터 5장 빠져 간격이 두 배로 튐"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="legend">
+      <span style="--c: var(--bar)">정상</span>
+      <span style="--c: var(--bad)">앞에 한 장 빠짐</span>
+    </div>
+    <div class="box warn">
+      <b>18:49</b> 셔터 15" → <b>20"</b>로 길어짐 → 그 뒤 4분 동안 4장 빠짐<br>
+      <b>19:06</b> 셔터 20" → <b>25"</b>로 길어짐 → 그 뒤 5분 동안 5장 빠짐
+    </div>
+    <details>
+      <summary>표로 보기 (컷 95 ~ 170)</summary>
+      <div class="table-scroll"><table id="table"></table></div>
+    </details>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>빠지는 순간</h2>
+    <div class="key">
+      <span style="--c: var(--expo)">노출 (실제 시간)</span>
+      <span style="--c: var(--gap-bad)">여유 — 노출 끝 ~ 다음 셔터</span>
+    </div>
+
+    <div class="lane">
+      <div class="lane-title">18:49 · 셔터 20" · 간격 21.6초</div>
+      <div class="track" id="laneBad"></div>
+    </div>
+    <div class="lane">
+      <div class="lane-title">18:53 · 셔터 20" · 간격 22.8초 (랩핑으로 늘어남)</div>
+      <div class="track" id="laneOk"></div>
+    </div>
+
+    <div class="box bad">여유 1.4초 → 카메라가 셔터를 무시 → 다음 차례(43초 뒤)에야 찍힘. <b>간격이 두 배로 튐.</b></div>
+    <div class="box good">여유 2.6초 → 매번 찍힘.</div>
+    <p class="muted" style="margin-top:12px">카드 원본: 파일 번호 DSC00567 ~ 01098, 빈 번호 없음. 빠진 자리엔 파일 자체가 없습니다. 찍고 못 보낸 게 아니라 <b>안 찍은 것</b>입니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>여유가 얼마면 안 빠지나 — 이날 전체 기록</h2>
+    <div class="verdict">
+      <div class="v1"><b class="t">1.4 ~ 2.5초</b><span>13번 중 <span class="red">9번 빠짐</span>, 4번 찍힘 — 운에 맡기는 구간</span></div>
+      <div class="v2"><b class="t">2.6초 이상</b><span>20"·25" 구간 <span class="green">한 번도 안 빠짐</span></span></div>
+      <div class="v2"><b class="t">3.0초</b><span>30" · 간격 35초 고정, <span class="green">313장 모두 찍힘</span></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>왜 랩핑 때만 여유가 짧았나</h2>
+    <p>프로그램 규칙은 하나입니다: <b>"간격 − 오버헤드" 안에 들어가는 가장 긴 셔터를 쓴다.</b> 이날 오버헤드는 <b>1초</b>였습니다.</p>
+    <p>셔터 20"의 실제 노출은 <b>20.16초</b>입니다.</p>
+    <div class="compare">
+      <div>
+        <h3>고정 간격</h3>
+        <p class="muted">최소 간격을 <b>1초 단위로 올려서</b> 정함</p>
+        <div class="calc">20.16 + 1 = 21.16 → <b>22초</b></div>
+        <p>여유 <b>1.84초</b><br><span class="muted">올림 덕에 0.84초가 덤으로 생김</span></p>
+      </div>
+      <div style="border-color: var(--bad)">
+        <h3 class="red">간격 랩핑 (이날)</h3>
+        <p class="muted">간격을 <b>0.1초씩</b> 늘리다 넘자마자 셔터를 올림</p>
+        <div class="calc">간격 21.3초 − 1 = 20.3 ≥ 20.16 → <b>20" 사용</b></div>
+        <p>여유 <b class="red">약 1.4초</b><br><span class="muted">덤이 없어서 한계에 딱 붙음</span></p>
+      </div>
+    </div>
+    <p style="margin-top:12px">랩핑으로 간격이 계속 늘어나 여유가 2.6초를 넘자, 그 뒤로는 저절로 안 빠졌습니다. <b>간격이 바뀌는 것 자체는 문제가 아닙니다.</b></p>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span>왜 촬영이 안 멈췄나</h2>
+    <p>카메라는 셔터를 무시해도 "알겠다"고 대답합니다. 프로그램은 잘 찍힌 줄 알았고, "사진이 빠지면 멈춤"이 켜져 있었지만 작동하지 않았습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span>아직 모르는 것</h2>
+    <table>
+      <tr><th></th><th>셔터</th><th>필요했던 여유</th></tr>
+      <tr><td>10/5 테스트 (맥)</td><td>8", 30"</td><td class="green">0.8초면 됨 (0.7초는 실패)</td></tr>
+      <tr class="miss"><td>10/4 밤 (파이)</td><td>20", 25"</td><td>2.45초에도 빠짐, 2.6초부터 안 빠짐</td></tr>
+    </table>
+    <p style="margin-top:10px">같은 카메라·같은 RAW인데 밤에는 왜 더 오래 기다려야 했는지는 <b>기록으로 알 수 없습니다.</b></p>
+    <p class="muted">밤 기록엔 셔터 누른 시각과 사진 도착 시각만 있습니다. 파이 시스템 로그는 재부팅(10/5 03:08)으로 지워졌습니다.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">7</span>고칠 수 있는 것 <span class="tag">모두 지시 대기</span></h2>
+    <div class="fix">
+      <div><b>① 랩핑도 고정 간격처럼 1초 단위로 올려서 계산</b><p class="muted" style="margin:4px 0 0">랩핑에도 고정 간격과 같은 덤 여유가 생깁니다.</p></div>
+      <div><b>② 오버헤드 늘리기</b><p class="muted" style="margin:4px 0 0">이날 기록 기준, 여유 2.6초 이상이면 한 번도 안 빠졌습니다.</p></div>
+      <div><b>③ 사진이 안 오면 "빠짐"으로 알아채기</b><p class="muted" style="margin:4px 0 0">다음 셔터 전까지 사진이 안 오면 빠진 것으로 기록 → "빠지면 멈춤"이 작동합니다.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// [컷, 누른 시각, 앞 사진과 간격(초), 셔터, 누른 뒤 사진 도착(초), 빠짐, 밝기]
+const DATA = [[95,"18:44:12",19.9,"15\"",16.7,0,-0.82],[96,"18:44:32",20.2,"15\"",16.7,0,-0.61],[97,"18:44:52",20.2,"15\"",16.7,0,-0.7],[98,"18:45:12",20.2,"15\"",16.7,0,-0.79],[99,"18:45:33",20.5,"15\"",16.7,0,-0.6],[100,"18:45:53",20.5,"15\"",16.7,0,-0.69],[101,"18:46:14",20.5,"15\"",16.7,0,-0.77],[102,"18:46:35",20.8,"15\"",16.7,0,-0.87],[103,"18:46:56",20.8,"15\"",16.7,0,-0.67],[104,"18:47:16",20.8,"15\"",16.7,0,-0.76],[105,"18:47:37",21.0,"15\"",16.7,0,-0.85],[106,"18:47:58",21.0,"15\"",16.7,0,-0.65],[107,"18:48:19",21.0,"15\"",16.7,0,-0.74],[108,"18:48:41",21.3,"20\"",16.8,0,-0.84],[109,"18:49:02",21.3,"20\"",20.8,0,-0.64],[110,"18:49:45",43.2,"20\"",20.8,1,-0.83],[111,"18:50:29",43.5,"20\"",20.8,1,-1.03],[112,"18:50:51",21.9,"20\"",20.9,0,-0.82],[113,"18:51:35",44.1,"20\"",20.9,1,-1.01],[114,"18:51:57",22.2,"20\"",20.8,0,-0.81],[115,"18:52:42",44.7,"20\"",20.8,1,-1.0],[116,"18:53:04",22.5,"20\"",20.8,0,-0.78],[117,"18:53:27",22.8,"20\"",20.8,0,-0.88],[118,"18:53:50",22.8,"20\"",20.9,0,-0.68],[119,"18:54:12",22.8,"20\"",20.8,0,-0.77],[120,"18:54:36",23.1,"20\"",20.8,0,-0.87],[121,"18:54:59",23.1,"20\"",20.9,0,-0.69],[122,"18:55:22",23.1,"20\"",20.9,0,-0.77],[123,"18:55:45",23.4,"20\"",20.9,0,-0.87],[124,"18:56:09",23.4,"20\"",20.9,0,-0.72],[125,"18:56:32",23.7,"20\"",20.8,0,-0.79],[126,"18:56:56",23.7,"20\"",20.9,0,-0.73],[127,"18:57:20",23.7,"20\"",20.8,0,-0.79],[128,"18:57:44",24.0,"20\"",20.9,0,-0.62],[129,"18:58:08",24.0,"20\"",20.8,0,-0.69],[130,"18:58:32",24.2,"20\"",20.8,0,-0.75],[131,"18:58:56",24.2,"20\"",20.9,0,-0.83],[132,"18:59:20",24.2,"20\"",20.9,0,-0.64],[133,"18:59:45",24.5,"20\"",20.9,0,-0.7],[134,"19:00:09",24.5,"20\"",20.8,0,-0.77],[135,"19:00:34",24.8,"20\"",20.9,0,-0.58],[136,"19:00:59",24.8,"20\"",20.9,0,-0.64],[137,"19:01:24",24.8,"20\"",20.8,0,-0.7],[138,"19:01:49",25.1,"20\"",20.8,0,-0.77],[139,"19:02:14",25.1,"20\"",20.9,0,-0.56],[140,"19:02:39",25.4,"20\"",20.9,0,-0.61],[141,"19:03:05",25.4,"20\"",20.9,0,-0.68],[142,"19:03:30",25.7,"20\"",20.9,0,-0.74],[143,"19:03:56",25.7,"20\"",20.9,0,-0.81],[144,"19:04:22",25.7,"20\"",20.9,0,-0.57],[145,"19:04:48",26.0,"20\"",20.8,0,-0.62],[146,"19:05:14",26.0,"20\"",20.9,0,-0.67],[147,"19:05:40",26.3,"20\"",20.8,0,-0.73],[148,"19:06:06",26.3,"25\"",20.8,0,-0.79],[149,"19:06:33",26.6,"25\"",26.0,0,-0.53],[150,"19:07:26",53.5,"25\"",26.1,1,-0.63],[151,"19:08:20",53.8,"25\"",26.1,1,-0.72],[152,"19:09:15",54.4,"25\"",26.1,1,-0.8],[153,"19:09:42",27.4,"25\"",26.0,0,-0.51],[154,"19:10:37",55.1,"25\"",26.1,1,-0.58],[155,"19:11:33",55.7,"25\"",26.0,1,-0.64],[156,"19:12:01",28.0,"25\"",26.1,0,-0.67],[157,"19:12:29",28.3,"25\"",26.0,0,-0.7],[158,"19:12:57",28.3,"25\"",26.1,0,-0.72],[159,"19:13:26",28.3,"25\"",26.1,0,-0.75],[160,"19:13:54",28.6,"25\"",26.1,0,-0.44],[161,"19:14:23",28.6,"25\"",26.1,0,-0.46],[162,"19:14:52",28.9,"25\"",26.1,0,-0.48],[163,"19:15:21",28.9,"25\"",26.1,0,-0.49],[164,"19:15:50",29.2,"25\"",26.1,0,-0.5],[165,"19:16:19",29.2,"25\"",26.1,0,-0.52],[166,"19:16:49",29.5,"25\"",26.1,0,-0.53],[167,"19:17:18",29.5,"25\"",26.1,0,-0.54],[168,"19:17:48",29.8,"25\"",26.1,0,-0.55],[169,"19:18:18",29.8,"25\"",26.1,0,-0.56],[170,"19:18:48",30.1,"25\"",26.1,0,-0.57]];
+
+const NS = "http://www.w3.org/2000/svg";
+const MISS_LABELS = { 110: "18:49~ · 4장 빠짐", 150: "19:07~ · 5장 빠짐" };
+function el(name, attrs, parent) {
+  const node = document.createElementNS(NS, name);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function drawChart() {
+  const svg = document.getElementById("chart");
+  const W = 800, H = 300, L = 36, R = 8, T = 22, B = 30, Y_MAX = 60;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const plotW = W - L - R, plotH = H - T - B;
+  const step = plotW / DATA.length, barW = Math.max(step - 2, 2);
+  const y = v => T + plotH - (v / Y_MAX) * plotH;
+  [0, 10, 20, 30, 40, 50, 60].forEach(v => {
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid" }, svg);
+    el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = v + "초";
+  });
+  const wrap = document.getElementById("chartWrap"), tip = document.getElementById("tip");
+  DATA.forEach((d, i) => {
+    const [cut, time, gap, shutter, , miss] = d;
+    const x = L + i * step + 1, top = y(gap), bottom = T + plotH, r = Math.min(4, barW / 2);
+    el("path", { d: `M${x},${bottom} V${top + r} Q${x},${top} ${x + r},${top} H${x + barW - r} Q${x + barW},${top} ${x + barW},${top + r} V${bottom} Z`,
+      class: miss ? "miss" : "ok" }, svg);
+    if (MISS_LABELS[cut]) el("text", { x: x + barW / 2, y: top - 8, "text-anchor": "start", class: "lbl" }, svg).textContent = MISS_LABELS[cut];
+    if (cut % 10 === 0) el("text", { x: x + barW / 2, y: H - 10, "text-anchor": "middle" }, svg).textContent = cut + "컷";
+    const hit = el("rect", { x: L + i * step, y: T, width: step, height: plotH, class: "hit" }, svg);
+    hit.addEventListener("mousemove", ev => {
+      const box = wrap.getBoundingClientRect();
+      tip.innerHTML = `${cut}컷 · ${time}<br>앞 사진과 ${gap}초` + (miss ? "<br><b>앞에 한 장 빠짐</b>" : "");
+      tip.style.display = "block";
+      tip.style.left = Math.min(ev.clientX - box.left + 12, box.width - tip.offsetWidth - 4) + "px";
+      tip.style.top = (ev.clientY - box.top - tip.offsetHeight - 8) + "px";
+    });
+    hit.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  });
+  el("line", { x1: L, x2: W - R, y1: T + plotH, y2: T + plotH, stroke: "var(--muted)" }, svg);
+}
+
+function drawTable() {
+  const rows = DATA.map(([cut, time, gap, , , miss]) =>
+    `<tr class="${miss ? "miss" : ""}"><td>${cut}</td><td>${time}</td><td>${gap}초</td><td>${miss ? "앞에 한 장 빠짐" : ""}</td></tr>`).join("");
+  document.getElementById("table").innerHTML = `<tr><th>컷</th><th>누른 시각</th><th>앞 사진과 간격</th><th></th></tr>${rows}`;
+}
+
+function drawLanes() {
+  const SPAN = 46, pct = s => (s / SPAN * 100) + "%";
+  function seg(track, from, to, cls, text) {
+    const d = document.createElement("div");
+    d.className = "seg " + cls; d.style.left = pct(from); d.style.width = pct(to - from); d.textContent = text;
+    track.appendChild(d);
+  }
+  function press(track, at, ok, text) {
+    const d = document.createElement("div");
+    d.className = "press " + (ok ? "ok" : "no"); d.style.left = pct(at); d.innerHTML = `<em>${text}</em>`;
+    track.appendChild(d);
+  }
+  const bad = document.getElementById("laneBad");
+  seg(bad, 0, 20.16, "expo", "노출 20.16초");
+  seg(bad, 20.16, 21.6, "gapbad", "1.4");
+  press(bad, 0, true, "셔터 ✓");
+  press(bad, 21.6, false, "셔터 ✕ 무시됨");
+  seg(bad, 43.2, 46, "expo", "");
+  press(bad, 43.2, true, "셔터 ✓");
+
+  const ok = document.getElementById("laneOk");
+  seg(ok, 0, 20.16, "expo", "노출 20.16초");
+  seg(ok, 20.16, 22.8, "gapgood", "2.6");
+  press(ok, 0, true, "셔터 ✓");
+  seg(ok, 22.8, 42.96, "expo", "노출 20.16초");
+  seg(ok, 42.96, 45.6, "gapgood", "2.6");
+  press(ok, 22.8, true, "셔터 ✓");
+}
+
+drawChart();
+drawTable();
+drawLanes();
+</script>
+</body>
+</html>

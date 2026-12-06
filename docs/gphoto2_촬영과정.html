@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrSDK gphoto2 선택</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dee4;--soft:#eef0f3;--text:#1c2128;--sub:#57606a;
+      --ok:#1a7f37;--okbg:#e9f7ee;--bad:#cf222e;--badbg:#fdecec;--warn:#9a6700;--warnbg:#fff8e5;
+      --exp:#5b8def;--recv:#2da44e;--rest:#bf8700;--set:#8250df;--free:#c9d1d9;--newc:#0969da;--newbg:#ddf4ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--soft:#21262d;--text:#e6edf3;--sub:#8b949e;
+      --ok:#3fb950;--okbg:#0f2a18;--bad:#f85149;--badbg:#2d1214;--warn:#d29922;--warnbg:#2b2111;
+      --exp:#4c7fe0;--recv:#2ea043;--rest:#bb8009;--set:#a371f7;--free:#484f58;--newc:#58a6ff;--newbg:#0c2d4a}}
+*{box-sizing:border-box}
+body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.65}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--sub);font-size:13px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+.card.main{border:2px solid var(--newc)}
+.card.mine{border:2px solid var(--bad)}
+.card.dim{opacity:.75}
+.card h2{font-size:17px;margin:0 0 6px}
+.concl{font-size:15.5px;font-weight:700;margin:0 0 10px}
+p{margin:0 0 8px}
+.sub2{color:var(--sub);font-size:13.5px}
+ol,ul{margin:0;padding-left:22px} li{margin:7px 0}
+.kv{display:grid;gap:10px;margin-top:12px}
+.kv>div{border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+.kv>div.g{background:var(--okbg);border-color:var(--ok)}
+.kv>div.r{background:var(--badbg);border-color:var(--bad)}
+.kv>div.b{background:var(--newbg);border-color:var(--newc)}
+.kv b.h{display:block;font-size:15.5px}
+.tl{margin:14px 0 4px}
+.tl .lab{font-size:14px;font-weight:700;margin-bottom:2px}
+.tl .lab2{font-size:13px;color:var(--sub);margin-bottom:5px}
+.bar{display:flex;height:32px;border-radius:6px;overflow:hidden;font-size:12px;color:#fff;font-weight:600;gap:2px;background:var(--card)}
+.bar>span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 3px;border-radius:4px}
+.s-exp{background:var(--exp)} .s-recv{background:var(--recv)} .s-rest{background:var(--rest)} .s-set{background:var(--set)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:10px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.grid{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;align-items:center;font-size:14px;margin-top:8px}
+.shots{display:flex;gap:5px;flex-wrap:wrap}
+.shot{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.shot.o{background:var(--okbg);color:var(--ok);border:1.5px solid var(--ok)}
+.shot.x{background:var(--badbg);color:var(--bad);border:1.5px solid var(--bad)}
+.two{display:flex;gap:18px;flex-wrap:wrap}
+.two>div{flex:1 1 340px}
+.two h3{font-size:15px;margin:0 0 4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--soft);vertical-align:top}
+th{color:var(--sub);font-weight:600}
+.y{color:var(--ok);font-weight:700} .n{color:var(--bad);font-weight:700} .m{color:var(--warn);font-weight:700}
+.flow{display:flex;flex-direction:column;margin-top:8px}
+.box{border-radius:10px;padding:12px 14px;border:2px solid var(--line)}
+.box.same{background:var(--soft)}
+.box.new{border-color:var(--newc);background:var(--newbg)}
+.box b{display:block;font-size:15px;margin-bottom:2px}
+.box .tag{float:right;font-size:12px;font-weight:700;border-radius:4px;padding:1px 8px;margin-left:8px}
+.box.same .tag{background:var(--card);color:var(--sub)}
+.box.new .tag{background:var(--newc);color:#fff}
+.arrow{text-align:center;color:var(--sub);font-size:15px;margin:3px 0}
+.mist li b{color:var(--bad)}
+.mist li span{display:block;color:var(--sub);font-size:13.5px}
+.warnbar{background:var(--badbg);border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px;margin-bottom:10px}
+details{margin-top:6px} summary{cursor:pointer;color:var(--sub);font-size:13.5px}
+code{background:var(--soft);border-radius:4px;padding:1px 5px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.note{color:var(--sub);font-size:12.5px;margin-top:10px}
+@media (max-width:600px){.grid{grid-template-columns:80px 1fr}.shot{width:24px;height:24px}.bar{font-size:10.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>CrSDK와 gphoto2, 둘 다 가져갈까 하나만 가져갈까</h1>
+<div class="sub">2026-10-02 · a7R5 · 셔터 8초 · 비교 기준: 이전 측정 기록(test/overhead_tool/results), 이번 테스트, 실제 CamStation 코드</div>
+
+<div class="card main">
+  <h2>결론: 지금은 CrSDK 하나만 가져가는 것을 추천합니다</h2>
+  <ul>
+    <li><b>두 방식이 할 수 있는 일은 거의 같습니다.</b> 셔터 누르기와 설정 바꾸기 모두 됐고, 바꾼 설정은 다음 사진에 매번 들어갔습니다.</li>
+    <li><b>CrSDK는 이미 만들어져 돌아갑니다.</b> gphoto2를 넣으려면 카메라 연결 프로그램을 하나 더 만들고 계속 같이 고쳐야 합니다.</li>
+    <li><b>gphoto2가 확실히 나은 건 연결뿐입니다.</b> 0.1초에 붙고 실패가 없었습니다. CrSDK 연결 문제는 10월 1일에 고쳤습니다.</li>
+  </ul>
+  <div class="kv">
+    <div class="r"><b class="h">“8초 노출 + 1초 = 9초 간격이 되나”는 아직 모릅니다.</b>제 테스트는 같은 조건에서 이전 기록과 반대 결과가 나와 믿을 수 없습니다. 이전 기록은 “쉬었다가 2장”만 재서 계속 찍는 경우를 모릅니다. 프로젝트처럼 계속 찍으면서 다시 재야 합니다.</div>
+    <div class="b"><b class="h">gphoto2를 추가할 때</b>CrSDK 연결 실패가 다시 생길 때, 또는 소니가 아닌 카메라를 쓸 때. 그때는 “CrSDK 기본 + gphoto2 선택”으로 둘 다 가져갑니다.</div>
+  </div>
+</div>
+
+<div class="card mine">
+  <h2>제가 잘못한 것</h2>
+  <p class="concl">이번 테스트와 앞 보고서에서 제가 틀린 것 11가지입니다.</p>
+  <ol class="mist">
+    <li><b>테스트를 잘못했습니다.</b><span>설정을 바꾼 뒤 바로 누르면 이전 기록은 8.7초 간격에서 3번 다 찍혔는데, 제 테스트는 같은 조건 8.8초에서 3번 다 안 찍혔습니다. 원인을 못 찾았으니 제 테스트 결과(간격 숫자)는 믿으면 안 됩니다.</span></li>
+    <li><b>믿을 수 없는 “11초 필요”를 맞는 결론처럼 적었습니다.</b><span>설정을 안 바꾸면 더 오래 걸린다는 건 말이 안 되는데도 확인 없이 결론으로 냈습니다.</span></li>
+    <li><b>이전 기록과 결과가 반대로 나왔는데 비교해 보지 않았습니다.</b></li>
+    <li><b>프로젝트가 어떻게 찍는지 먼저 확인하지 않았습니다.</b><span>프로젝트는 사진을 받은 뒤 설정을 보내는데, 저는 셔터 누른 직후에 보냈습니다. 그래서 “설정이 3번 중 2번 무시된다”는 틀린 결론을 냈습니다.</span></li>
+    <li><b>확인 없이 “화질 표시가 틀렸다”고 썼습니다.</b><span>카메라는 카드에 RAW로 저장하고 컴퓨터로는 작은 JPG만 보냅니다. gphoto2 표시가 맞았습니다.</span></li>
+    <li><b>필요 없는 “설정을 다시 읽어 확인해야 한다”를 고칠 점으로 넣었습니다.</b><span>프로젝트는 다음 사진으로 확인하므로 필요 없습니다.</span></li>
+    <li><b>소니 방식으로 시험도 안 하고 “안 찍히는 건 gphoto2 문제”라고 했습니다.</b></li>
+    <li><b>소니 방식 테스트 코드에 실수가 있었습니다.</b><span>ISO 값 이름을 못 찾아, 처음 결과는 설정을 하나도 안 바꾼 채로 찍혔습니다.</span></li>
+    <li><b>8초면 된다고 하셨는데 다른 셔터 시간도 재야 한다고 했습니다.</b></li>
+    <li><b>“이전 측정이 잘못 쟀다”고 단정했습니다.</b><span>이전 측정은 재는 범위가 좁았을 뿐, 잰 경우에는 맞았습니다.</span></li>
+    <li><b>제 잘못을 바로 인정하지 않고 이전 측정 탓을 하며 말을 돌렸습니다.</b></li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>이전 측정 · 제 테스트 · 실제 프로젝트는 찍는 방식이 다릅니다</h2>
+  <p class="concl">실제 프로젝트처럼 “쉬지 않고 계속 찍으면서 가끔 설정을 바꾸는” 경우는 아직 제대로 잰 적이 없습니다.</p>
+  <div class="tl">
+    <div class="lab">① 이전 측정 (overhead_tool) — 쉬었다가 2장씩</div>
+    <div class="lab2">3초 쉬고 → 찍고 → 설정 바꾸고 → 바로 찍고 → 다시 3초 쉼. 계속 찍는 경우는 안 잼.</div>
+    <div class="bar">
+      <span class="s-rest" style="flex:3">쉼 3초</span>
+      <span class="s-exp" style="flex:8">찍음 8초</span>
+      <span class="s-set" style="flex:0.9">설정</span>
+      <span class="s-exp" style="flex:8">찍음 8초</span>
+      <span class="s-rest" style="flex:3">쉼 3초</span>
+    </div>
+  </div>
+  <div class="tl">
+    <div class="lab">② 제 테스트 — 6~8장을 쉬지 않고, 매번 바꾸거나 한 번도 안 바꾸거나</div>
+    <div class="lab2">결과가 ①과 반대로 나와 믿을 수 없음.</div>
+    <div class="bar">
+      <span class="s-exp" style="flex:8">찍음</span>
+      <span class="s-set" style="flex:0.9">설정</span>
+      <span class="s-exp" style="flex:8">찍음</span>
+      <span class="s-set" style="flex:0.9">설정</span>
+      <span class="s-exp" style="flex:8">찍음</span>
+    </div>
+  </div>
+  <div class="tl">
+    <div class="lab">③ 실제 프로젝트 (CamStation) — 쉬지 않고 계속, 설정은 가끔</div>
+    <div class="lab2">밝기가 변할 때만 한 칸씩 바꾸므로 대부분 장은 안 바꿈. 사이에 보내는 건 30초마다 상태 확인뿐.</div>
+    <div class="bar">
+      <span class="s-exp" style="flex:8">찍음</span>
+      <span class="s-recv" style="flex:0.9"></span>
+      <span class="s-exp" style="flex:8">찍음</span>
+      <span class="s-set" style="flex:0.9">설정</span>
+      <span class="s-exp" style="flex:8">찍음</span>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--exp)"></i>찍는 중</span>
+    <span><i style="background:var(--set)"></i>사진 받고 설정 바꿈</span>
+    <span><i style="background:var(--recv)"></i>사진만 받음</span>
+    <span><i style="background:var(--rest)"></i>일부러 쉼</span>
+  </div>
+  <table style="margin-top:14px">
+    <tr><th></th><th>① 이전 측정</th><th>② 제 테스트</th><th>③ 실제 프로젝트</th></tr>
+    <tr><td>계속 찍기</td><td class="n">2장씩만</td><td class="y">6~8장</td><td class="y">밤새</td></tr>
+    <tr><td>설정 바꾸기</td><td>매번</td><td>매번 / 한 번도 안 함</td><td>가끔</td></tr>
+    <tr><td>셔터 누르는 방식</td><td>같음</td><td>같음</td><td>같음</td></tr>
+    <tr><td>CrSDK 연결 프로그램</td><td>테스트용 따로</td><td>프로젝트 것 그대로</td><td>프로젝트 것</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>같은 조건인데 결과가 반대로 나온 곳</h2>
+  <p class="concl">gphoto2, 셔터 8초, 사진 받자마자 설정 바꾸고 바로 누르기 — 이전 기록은 다 찍혔고 제 테스트는 다 안 찍혔습니다.</p>
+  <div class="grid">
+    <div>이전 기록<br><span class="sub2">8.7초 간격</span></div><div class="shots"><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span></div>
+    <div>제 테스트<br><span class="sub2">8.8초 간격</span></div><div class="shots"><span class="shot x">✕</span><span class="shot x">✕</span><span class="shot x">✕</span></div>
+  </div>
+  <p class="note">○ = 찍힘, ✕ = 눌렀는데 안 찍힘. 이전 기록: 20261001-2001 gphoto2 결과의 “설정 바꾸고 바로 확인용 1장” 3번. 제 테스트에서 이 원인을 아직 못 찾았습니다.</p>
+</div>
+
+<div class="card">
+  <h2>세 가지 선택 비교</h2>
+  <p class="concl">“CrSDK만”이 할 일이 가장 적습니다.</p>
+  <table>
+    <tr><th></th><th>CrSDK만 (추천)</th><th>둘 다</th><th>gphoto2만</th></tr>
+    <tr><td>새로 만들 것</td><td class="y">없음</td><td class="m">gphoto2 연결 프로그램 + 고르는 설정</td><td class="m">gphoto2 연결 프로그램</td></tr>
+    <tr><td>계속 손볼 것</td><td class="y">1개</td><td class="n">2개</td><td class="y">1개</td></tr>
+    <tr><td>연결 안정성</td><td class="m">가끔 실패(고침)</td><td class="y">안 되면 다른 쪽으로</td><td class="y">좋음</td></tr>
+    <tr><td>Windows</td><td class="y">됨</td><td class="m">CrSDK만 됨</td><td class="n">어려움</td></tr>
+    <tr><td>파이(컨트롤러)</td><td class="y">됨</td><td class="m">gphoto2는 직접 빌드</td><td class="m">직접 빌드</td></tr>
+    <tr><td>소니 아닌 카메라</td><td class="n">안 됨</td><td class="y">됨</td><td class="y">됨</td></tr>
+  </table>
+  <p class="note">파이용 gphoto2는 기본 설치판(2.5.30·2.5.31)으로는 a7R5가 안 돼서 2.5.34를 직접 빌드해야 합니다.</p>
+</div>
+
+<div class="card">
+  <h2>항목별로 누가 나은가</h2>
+  <p class="concl">찍기·설정은 같고, CrSDK는 알아서 해 주는 게 많고, gphoto2는 연결이 빠릅니다.</p>
+  <table>
+    <tr><th></th><th>CrSDK</th><th>gphoto2</th><th>나은 쪽</th></tr>
+    <tr><td>셔터 누르기</td><td class="y">됨</td><td class="y">됨</td><td>같음</td></tr>
+    <tr><td>설정 바꾸기</td><td class="y">매번 들어감 (0.3초)</td><td class="y">매번 들어감 (0.01초)</td><td>같음</td></tr>
+    <tr><td>가장 짧은 간격</td><td class="m">다시 재야 함</td><td class="m">다시 재야 함</td><td>모름</td></tr>
+    <tr><td>사진 받기</td><td class="y">알아서 받아 줌</td><td class="m">직접 받아 와야 함</td><td>CrSDK</td></tr>
+    <tr><td>“찍혔다” 신호</td><td class="y">카메라가 알려 줌</td><td class="n">없음</td><td>CrSDK</td></tr>
+    <tr><td>케이블 빠졌다 다시 꽂기</td><td class="y">알아서 다시 연결</td><td class="m">직접 만들어야 함 (테스트: 1초 안에 다시 연결)</td><td>CrSDK</td></tr>
+    <tr><td>처음 연결</td><td class="m">약 12초, 가끔 실패</td><td class="y">0.1초, 실패 없음</td><td>gphoto2</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>다시 잴 방법</h2>
+  <p class="concl">CamStation 앱 그대로, 셔터 8초 · 간격 9초로 20장 이상 계속 찍어 보면 바로 답이 나옵니다.</p>
+  <ul>
+    <li>앱이 실제로 쓰는 순서 그대로라 테스트 방식 차이가 없습니다.</li>
+    <li>설정을 바꾼 장과 안 바꾼 장이 자연스럽게 섞입니다.</li>
+    <li>찍힌 장 수와 카드 파일 번호로 안 찍힌 장을 셉니다.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>나중에 gphoto2를 넣는다면: 한 장 찍는 순서</h2>
+  <p class="concl">5단계 중 2단계는 지금 것을 그대로 쓰고, 3단계는 카메라 연결 프로그램에 새로 만들어야 합니다.</p>
+  <div class="flow">
+    <div class="box new"><span class="tag">새로 만들기</span><b>① 셔터 누르기</b>누른 시각을 적어 둔다. gphoto2는 “찍혔다” 신호를 안 주므로, 누른 시각 + 셔터 시간을 “찍힌 시각”으로 쓴다.</div>
+    <div class="arrow">↓</div>
+    <div class="box new"><span class="tag">새로 만들기</span><b>② 사진 받아 오기</b>카메라가 “새 사진 있음”을 알리면 프로그램이 직접 가져와 저장한다.</div>
+    <div class="arrow">↓</div>
+    <div class="box same"><span class="tag">지금 그대로</span><b>③ 사진에 적힌 설정 확인</b>지난번에 바꾼 ISO가 이 사진에 들어갔는지 사진 정보로 확인한다.</div>
+    <div class="arrow">↓</div>
+    <div class="box same"><span class="tag">지금 그대로</span><b>④ 밝기 보고 다음 설정 정하기</b>지금 쓰는 계산 그대로.</div>
+    <div class="arrow">↓</div>
+    <div class="box new"><span class="tag">새로 만들기</span><b>⑤ 설정 보내기</b>보내기만 하고 끝. 확인은 ③(다음 사진)에서 한다.</div>
+    <div class="arrow">↓ 정해진 간격이 되면 다시 ①</div>
+  </div>
+  <p class="note">케이블이 빠지면 연결을 끊고 1초마다 다시 연결해 보는 것도 새로 만들어야 합니다.</p>
+</div>
+
+<div class="card dim">
+  <h2>참고: 제 테스트 원래 결과</h2>
+  <div class="warnbar">위 이유로 믿을 수 없는 결과입니다. 기록으로만 남깁니다.</div>
+  <p class="sub2">○ = 찍힘, ✕ = 눌렀는데 안 찍힘 · 셔터 8초</p>
+  <div class="two">
+    <div>
+      <h3>매 장 설정 바꿈</h3>
+      <div class="grid">
+        <div>CrSDK 10.5초</div><div class="shots"><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span></div>
+        <div>gphoto2 9초</div><div class="shots"><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span></div>
+        <div>gphoto2 8.8초</div><div class="shots"><span class="shot o">○</span><span class="shot x">✕</span><span class="shot o">○</span><span class="shot x">✕</span><span class="shot o">○</span><span class="shot x">✕</span></div>
+      </div>
+    </div>
+    <div>
+      <h3>한 번도 안 바꿈</h3>
+      <div class="grid">
+        <div>CrSDK 11초</div><div class="shots"><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span></div>
+        <div>CrSDK 10.5초</div><div class="shots"><span class="shot o">○</span><span class="shot o">○</span><span class="shot x">✕</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot x">✕</span></div>
+        <div>gphoto2 11초</div><div class="shots"><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span><span class="shot o">○</span></div>
+        <div>gphoto2 10.5초</div><div class="shots"><span class="shot o">○</span><span class="shot x">✕</span><span class="shot o">○</span><span class="shot x">✕</span><span class="shot o">○</span><span class="shot x">✕</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<details>
+  <summary>개발용 메모 (용어·코드 이름)</summary>
+  <div class="card" style="margin-top:8px;font-size:13.5px">
+    <ul>
+      <li>TetherMoon 폴더에는 테스트 기록이 없음(코드·README만, gphoto2 언급 없음). CrSDK·gphoto2 기록은 <code>test/overhead_tool/results</code></li>
+      <li>이전 측정 구조: <code>measure_cut</code>(찍기 → 설정) 다음 <code>confirm_cut</code>(바로 찍기) 뒤 <code>REST_AFTER_IMAGE_S = 3.0</code> 휴식. 쉬지 않고 3장 이상 찍는 경우 없음</li>
+      <li>반대 결과 근거: <code>20261001-2001_gphoto2…csv</code> apply-0.0 → confirm 간격 8.725·8.70·8.70초, 3번 모두 찍힘. 제 <code>gp_flow.py</code> 8.8초는 설정 뒤 장 3번 모두 안 찍힘</li>
+      <li>셔터 누르기: 프로젝트 데몬·overhead_tool 데몬 둘 다 Release Down → 대기 → Up으로 같음</li>
+      <li>프로젝트 촬영 중 카메라에 보내는 것: 셔터, 밝기 따라 설정 한 칸, 30초마다 <code>get_status</code>(<code>WATCHDOG_TICK_S</code>)</li>
+      <li>gphoto2 데몬에 필요한 것: <code>captured</code> 대신 누른 시각 + 노출, <code>FILE_ADDED</code> → <code>file_get</code> → <code>new_image</code>, 끊김 <code>-7</code> → 다시 연결, 설정은 <code>d20d</code>·<code>5007</code>·<code>d21e</code>(CrSDK와 같은 숫자)</li>
+      <li>카드에 테스트 사진 100장 넘게 남음. 카메라 설정은 원래대로(셔터 1", ISO AUTO, AF-C)</li>
+    </ul>
+  </div>
+</details>
+
+</div>
+</body>
+</html>

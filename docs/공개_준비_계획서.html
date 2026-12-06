@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공개 준비 계획서</title>
+<style>
+:root {
+  --bg: #f6f5f2; --card: #ffffff; --text: #1d1d1f; --sub: #5f6368; --line: #e3e1dc;
+  --accent: #2f5bd3; --accent-bg: #e8eefc; --you: #a15c00; --you-bg: #fdf1df;
+  --no: #b3261e; --no-bg: #fbe9e7; --code-bg: #f0efeb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --card: #222225; --text: #ececec; --sub: #a0a0a6; --line: #36363b;
+    --accent: #8fb0ff; --accent-bg: #1f2a45; --you: #f0b45c; --you-bg: #3a2c16;
+    --no: #ff8a80; --no-bg: #3d1d1b; --code-bg: #2b2b2f;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 40px 0 12px; }
+.sub { color: var(--sub); margin: 0 0 24px; font-size: 15px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+.card p { margin: 6px 0; }
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.muted { color: var(--sub); font-size: 15px; }
+.steps { display: grid; gap: 10px; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px;
+  display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+.step .n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: var(--card); font-weight: 700; }
+.step h3 { margin: 2px 0 2px; font-size: 17px; }
+.step p { margin: 2px 0; color: var(--sub); font-size: 15px; }
+.who { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 6px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+.who.me { background: var(--accent-bg); color: var(--accent); }
+.who.you { background: var(--you-bg); color: var(--you); }
+.who.done { background: var(--accent); color: var(--card); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chip { display: inline-block; border-radius: 8px; padding: 3px 10px; margin: 3px 4px 3px 0; font-size: 14px;
+  background: var(--accent-bg); color: var(--accent); }
+.chip.no { background: var(--no-bg); color: var(--no); }
+.tree { font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--card);
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; overflow-x: auto; }
+.tree div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+.tree span:last-child { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--sub); }
+.tree .new span:first-child { color: var(--accent); font-weight: 700; }
+code { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg);
+  border-radius: 6px; padding: 2px 6px; word-break: break-all; }
+.rows { display: grid; gap: 10px; }
+.row { display: grid; grid-template-columns: 110px 1fr; gap: 14px; }
+.row b { font-size: 15px; }
+footer { margin-top: 40px; color: var(--sub); font-size: 13px; }
+@media (max-width: 560px) {
+  .two { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; gap: 2px; }
+  .tree div { grid-template-columns: 1fr; gap: 0; margin-bottom: 6px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>공개 준비 계획서</h1>
+  <p class="sub">LapsePilot · 2026-11-12 작성 · 2026-11-13 갱신 · 백엔드 바꾸기와 릴리즈 방법</p>
+
+  <div class="card" style="border-left: 6px solid var(--accent)">
+    <p><b>파이썬 백엔드를 Rust로 바꾸고, 화면 있는 앱은 모두 Tauri로 만듭니다.</b></p>
+    <p>그다음 릴리즈 도구를 만들고, 소니 파일을 git 기록에서 지운 뒤 공개합니다.</p>
+  </div>
+
+  <h2>지금 상태 (2026-12-06)</h2>
+  <div class="card rows">
+    <div class="row"><b>끝난 것</b><span>1~3번. Rust 백엔드는 <code>rust</code> 브랜치에 커밋됨(<code>1a504de</code>, 푸시 안 함). 시험 641개 통과. 앱 아이콘 새로 그림(<code>4d842a2</code>, 그림은 <code>tools/icon/</code>).</span></div>
+    <div class="row"><b>정석으로 정리</b><span>파이썬판을 똑같이 따라 하지 않고 정석대로 바꿈: 해·달 계산은 검증된 라이브러리(skymath), 숫자 표기·오류 모양 정리, 자료는 칸이 정해진 구조체로. 화면은 <code>web/</code>로 복사해 Rust판에 맞게 고침.</span></div>
+    <div class="row"><b>파이썬 쓰던 곳 정리</b><span>켜기 파일(<code>LapsePilot.command</code>·<code>.sh</code>·<code>.bat</code>)과 파이 설치(<code>deploy/</code>)가 Rust판을 씀. 파이용 서버는 맥에서 빌드해 보냄(<code>tools/send.sh</code>, zig·cargo-zigbuild). 파이썬을 묶던 맥·리눅스 앱 도구는 지움 — 앱은 6번에서 Tauri로 새로 만듦. 빌드 결과는 모두 <code>target/</code> 한 곳(데몬은 <code>target/daemon</code>), 완성본은 <code>release/</code>. <code>service/</code>는 5번에서 지움.</span></div>
+    <div class="row"><b>다음</b><span>4번 실기 확인. 이때 파이에서 사진 한 장 처리 시간도 봅니다.</span></div>
+    <div class="row"><b>남은 일</b><span>파이 설치는 Rust판으로 바꿨지만 실제 파이에서 아직 안 돌려 봄(4번에서). 윈도우 켜기 파일은 아직 안 돌려 봄. skymath 사용 조건(MPL-2.0)은 공개 전에 확인.</span></div>
+  </div>
+
+  <h2>1. 순서</h2>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div>
+      <h3>이름 바꾼 것 커밋<span class="who done">끝남</span></h3>
+      <p>문제가 생겼을 때 지금 상태로 되돌릴 수 있게 합니다.</p></div></div>
+    <div class="step"><span class="n">2</span><div>
+      <h3>백엔드를 Rust로 바꾸기<span class="who done">끝남</span></h3>
+      <p>파이썬 테스트를 참고해 Rust 테스트를 만들고 모두 통과시켰습니다. 파이썬판의 버릇은 따라 하지 않고 정석대로 짰습니다.</p></div></div>
+    <div class="step"><span class="n">3</span><div>
+      <h3>맥에서 시험 모드로 확인<span class="who done">끝남</span></h3>
+      <p>카메라 없이 화면과 촬영 흐름을 돌려 봅니다.</p></div></div>
+    <div class="step"><span class="n">4</span><div>
+      <h3>실제 카메라와 파이로 확인<span class="who you">직접 해 주셔야 함</span></h3>
+      <p>간격 촬영, 밝기 자동 조절, USB 뽑았다 꽂기, 파이 새로 설치, 폰으로 접속하기를 확인합니다.</p></div></div>
+    <div class="step"><span class="n">5</span><div>
+      <h3>파이썬 코드 지우기<span class="who done">끝남</span></h3>
+      <p>2026-12-06 파이에서 Rust판 새로 설치·폰 접속을 확인하고 지웠습니다. 옛 코드는 CamStation 저장소 기록에 남아 있습니다.</p></div></div>
+    <div class="step"><span class="n">6</span><div>
+      <h3>릴리즈 도구 만들기<span class="who me">제가 함</span></h3>
+      <p>맥·리눅스 앱, 파이 설치 파일. 윈도우 앱은 나중에 윈도우에서 만듭니다.</p></div></div>
+    <div class="step"><span class="n">7</span><div>
+      <h3>공개 전 정리<span class="who you">결정 필요</span></h3>
+      <p>git 기록에 남은 소니 파일 지우기, GitHub 저장소 이름 바꾸기(CamStation → LapsePilot).</p></div></div>
+  </div>
+
+  <h2>2. 백엔드 바꾸기</h2>
+  <div class="two">
+    <div class="card">
+      <h3>바뀌는 것</h3>
+      <p class="muted">파이썬 서비스 전체 (약 5,900줄)</p>
+      <span class="chip">웹 서버</span><span class="chip">촬영 시간 관리</span><span class="chip">밝기 계산</span>
+      <span class="chip">해 시간 계산</span><span class="chip">USB</span><span class="chip">Wi-Fi</span>
+    </div>
+    <div class="card">
+      <h3>그대로 두는 것</h3>
+      <p class="muted">C++ 데몬: 소니 SDK가 C++라서 그대로 씁니다.</p>
+      <p class="muted">웹 화면: 서버 주소와 칸 이름은 그대로입니다. 정석으로 바꾸며 달라진 곳(사진 작게 보기 등)만 <code>web/</code>에서 고쳤습니다.</p>
+    </div>
+  </div>
+
+  <h2>3. 바뀐 뒤 폴더</h2>
+  <div class="tree">
+    <div class="new"><span>Cargo.toml</span><span>Rust 묶음 설정 (server와 src-tauri를 함께 묶음)</span></div>
+    <div class="new"><span>server/</span><span>새 백엔드. 파이에서는 혼자 돌고, 앱 안에서도 이것이 돎</span></div>
+    <div class="new"><span>src-tauri/</span><span>맥·윈도우·리눅스 앱 (Tauri가 정한 이름)</span></div>
+    <div class="new"><span>web/</span><span>웹 화면. Rust판이 씀</span></div>
+    <div><span>daemon/</span><span>C++ 데몬 (그대로)</span></div>
+    <div><span>deploy/</span><span>파이 설치 파일 (Rust에 맞게 고침)</span></div>
+    <div><span>tools/</span><span>완성본 만드는 스크립트</span></div>
+    <div><span>vendor/</span><span>소니 SDK 넣는 곳 (저장소에는 안 올라감)</span></div>
+    <div><span>docs/</span><span>설명서 · 계획서 · 계속 보는 자료</span></div>
+  </div>
+
+  <h2>4. 릴리즈 방법</h2>
+  <div class="two">
+    <div class="card">
+      <h3>화면 있는 기기</h3>
+      <p>기기마다 설치 파일을 따로 올립니다.</p>
+      <span class="chip">맥 .dmg</span><span class="chip">윈도우 .msi</span><span class="chip">리눅스 .AppImage</span>
+      <p class="muted">처음 켤 때 소니 동의 안내 → 받아 둔 소니 SDK zip 고르기 → 사용</p>
+    </div>
+    <div class="card">
+      <h3>화면 없는 파이</h3>
+      <p>맥·윈도우·리눅스 모두 터미널에 ssh가 들어 있어서 같은 방법으로 설치합니다.</p>
+      <p class="muted">① <code>ssh pi@lapsepilot.local</code><br>
+      ② 명령 한 줄 → 파이가 릴리즈에서 직접 받아 설치<br>
+      ③ 브라우저로 <code>http://lapsepilot.local/</code> 열고 소니 SDK zip 올리기</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <p style="margin:0">모든 완성본에 소니 파일은 넣지 않습니다.</p>
+    <span class="chip no">소니 실행 파일</span><span class="chip no">소니 헤더</span><span class="chip no">소니 설명서 · 예제</span>
+  </div>
+
+  <h2>5. 파일 구조가 정석인지 지키는 방법</h2>
+  <div class="card rows">
+    <div class="row"><b>처음부터</b><span>공식 틀로 시작합니다. Rust는 <code>cargo new</code>, 앱은 Tauri 공식 틀. 폴더 이름과 위치가 처음부터 표준이 됩니다.</span></div>
+    <div class="row"><b>고칠 때마다</b><span><code>cargo fmt</code>(모양 정리)와 <code>cargo clippy</code>(잘못된 쓰임 잡기)를 자동으로 돌립니다. 제가 파일을 고치면 바로 돌게 걸어 두고, 걸리면 제가 고칩니다.</span></div>
+    <div class="row"><b>폴더 규칙</b><span>어느 폴더에 무엇을 두는지는 자동으로 잡는 도구가 없습니다. 3번 폴더 규칙을 프로젝트 규칙 파일(CLAUDE.md)에 적어 두면 제가 매번 그대로 따릅니다.</span></div>
+    <div class="row"><b>단계 끝날 때</b><span>코드 검토를 한 번 돌려 구조가 어긋난 곳을 찾고 고칩니다.</span></div>
+  </div>
+
+  <footer>함께 볼 문서: 릴리즈_결정사항.html · 소니_라이선스_정리.html</footer>
+</main>
+</body>
+</html>

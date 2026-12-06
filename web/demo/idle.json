@@ -1,0 +1,169 @@
+{
+ "running": false,
+ "started_at": null,
+ "now": 1789910400.0,
+ "cut": 0,
+ "trigger": "external",
+ "interval_s": 19,
+ "measured_interval_s": null,
+ "exposure": {
+  "shutter_speed": {
+   "index": 8,
+   "count": 30,
+   "display": "1/15",
+   "min": "1/250",
+   "max": "15\""
+  },
+  "f_number": {
+   "index": 10,
+   "count": 10,
+   "display": "f/8",
+   "min": "f/2.8",
+   "max": "f/8"
+  },
+  "iso": {
+   "index": 1,
+   "count": 19,
+   "display": "ISO 100",
+   "min": "ISO 100",
+   "max": "ISO 6400"
+  }
+ },
+ "order": [
+  "shutter_speed",
+  "f_number",
+  "iso"
+ ],
+ "reference": 0.0,
+ "deviation": null,
+ "threshold": 0.2,
+ "next_action": "촬영 전",
+ "night_lock": {
+  "manual": false,
+  "scheduled": true,
+  "start": "23:00",
+  "end": "03:30",
+  "active": false,
+  "released": false
+ },
+ "last_image": {
+  "path": "/tmp/lapsepilot-images/DSC00001.JPG",
+  "t": 1789910340.0,
+  "brightness": 0.12
+ },
+ "last_verify": null,
+ "graph": [],
+ "limits": {
+  "blocked": [],
+  "all": false
+ },
+ "log": [],
+ "warnings": [],
+ "camera": {
+  "connection": "connected",
+  "model": "ILCE-7RM4",
+  "priority_key_settings": "PC",
+  "battery_remain": "82",
+  "media_slot1_remaining_number": "1840"
+ },
+ "notices": [],
+ "time_sync": {
+  "synced": true,
+  "source": "phone"
+ },
+ "config": {
+  "trigger": "external",
+  "exposure_by": "controller",
+  "interval_s": 19,
+  "planned_shots": 1516,
+  "fps": 24,
+  "sensitivity": "normal",
+  "order": [
+   "shutter_speed",
+   "f_number",
+   "iso"
+  ],
+  "shutter_min": 0.004,
+  "shutter_max": 15.0,
+  "f_min": 2.8,
+  "f_max": 8.0,
+  "iso_min": 100,
+  "iso_max": 6400,
+  "overhead_s": 2.74,
+  "target_ev": 0.0,
+  "night_lock_scheduled": false,
+  "night_lock_start": "23:00",
+  "night_lock_end": "03:30",
+  "reference_ramp": false,
+  "reference_ramp_start": "18:30",
+  "reference_ramp_end": "20:00",
+  "reference_ramp_dawn": true,
+  "reference_ramp_dawn_start": "04:30",
+  "reference_ramp_dawn_end": "06:00",
+  "reference_ramp_ev": -2.0,
+  "interval_ramp": false,
+  "interval_ramp_start": "18:30",
+  "interval_ramp_end": "20:00",
+  "interval_ramp_dawn": true,
+  "interval_ramp_dawn_start": "04:30",
+  "interval_ramp_dawn_end": "06:00",
+  "interval_ramp_to_s": 30,
+  "latitude": 36.3064,
+  "longitude": 127.5714,
+  "jpg_keep": 20,
+  "planned_start": "19:00",
+  "stop_on_missed": true
+ },
+ "usb_warning": "USB로 누르면 컨트롤러가 멈출 때 촬영도 멈춥니다.",
+ "system": {
+  "temp_c": 52.4,
+  "throttled_now": false,
+  "throttled_past": false,
+  "under_voltage_now": false,
+  "under_voltage_past": false,
+  "disk_free_bytes": 21400000000,
+  "disk_total_bytes": 59000000000,
+  "cpu_percent": 12.0,
+  "mem_percent": 31.0,
+  "uptime_s": 18720.0,
+  "raspberry_pi": true,
+  "battery_percent": null,
+  "battery_plugged": null
+ },
+ "verdict": {
+  "level": "idle",
+  "reasons": []
+ },
+ "exposure_by": "controller",
+ "uses_clock": true,
+ "interval_ramp": {
+  "on": false,
+  "start": "18:30",
+  "end": "20:00",
+  "dawn": true,
+  "dawn_start": "04:30",
+  "dawn_end": "06:00",
+  "from_s": 19,
+  "to_s": 30
+ },
+ "reference_ramp": {
+  "on": false,
+  "start": "18:30",
+  "end": "20:00",
+  "ev": -2.0,
+  "dawn": true,
+  "dawn_start": "04:30",
+  "dawn_end": "06:00",
+  "offset_ev": 0.0
+ },
+ "planned_shots": 1516,
+ "next_cut_in_s": null,
+ "last_cut_s": null,
+ "resumed": false,
+ "missed_cuts": 0,
+ "blurred": false,
+ "last_cut_at": null,
+ "reference_nudge_ev": 0.0,
+ "desktop": false,
+ "lan_ip": null
+}

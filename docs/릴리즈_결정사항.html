@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>릴리즈 결정사항</title>
+<style>
+:root {
+  --bg: #f6f5f2; --card: #ffffff; --text: #1d1d1f; --sub: #5f6368; --line: #e3e1dc;
+  --accent: #2f5bd3; --accent-bg: #e8eefc; --no: #b3261e; --no-bg: #fbe9e7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --card: #222225; --text: #ececec; --sub: #a0a0a6; --line: #36363b;
+    --accent: #8fb0ff; --accent-bg: #1f2a45; --no: #ff8a80; --no-bg: #3d1d1b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+.sub { color: var(--sub); margin: 0 0 28px; font-size: 15px; }
+.list { display: grid; gap: 12px; }
+.item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px;
+  display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+.n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: var(--card); font-weight: 700; }
+.item h2 { font-size: 18px; margin: 2px 0 4px; }
+.item p { margin: 4px 0; color: var(--sub); font-size: 15px; }
+.chips { margin-top: 8px; }
+.chip { display: inline-block; border-radius: 8px; padding: 3px 10px; margin: 3px 4px 3px 0; font-size: 14px;
+  background: var(--accent-bg); color: var(--accent); }
+.chip.no { background: var(--no-bg); color: var(--no); }
+footer { margin-top: 32px; color: var(--sub); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>릴리즈 결정사항</h1>
+  <p class="sub">LapsePilot · 2026-11-12</p>
+
+  <div class="list">
+    <div class="item">
+      <span class="n">1</span>
+      <div>
+        <h2>이름은 LapsePilot</h2>
+        <p>화면에 보이는 이름부터 안 보이는 내부 이름까지 모두 바꿨습니다.</p>
+        <p>예전 이름으로 설치한 파이·앱 설정은 새 이름으로 알아서 옮겨집니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <span class="n">2</span>
+      <div>
+        <h2>GitHub에 공개하고 릴리즈를 올립니다</h2>
+        <p>공개는 나중에 합니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <span class="n">3</span>
+      <div>
+        <h2>소니 파일은 넣지 않습니다</h2>
+        <p>저장소와 릴리즈 모두 넣지 않습니다. 사용자가 소니 사이트에서 직접 받습니다.</p>
+        <div class="chips">
+          <span class="chip no">소니 실행 파일</span>
+          <span class="chip no">소니 헤더 파일</span>
+          <span class="chip no">소니 설명서 · 예제</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <span class="n">4</span>
+      <div>
+        <h2>화면 있는 기기는 기기마다 릴리즈를 따로 만듭니다</h2>
+        <p>노트북, 태블릿처럼 화면이 있는 기기</p>
+        <p>윈도우용 완성본은 나중에 윈도우에서 만듭니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <span class="n">5</span>
+      <div>
+        <h2>화면 없는 파이는 다른 기기에서 설치합니다</h2>
+        <p>어느 기기에서든 설치할 수 있어야 합니다.</p>
+        <div class="chips">
+          <span class="chip">맥</span>
+          <span class="chip">윈도우</span>
+          <span class="chip">리눅스</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>소니 파일을 넣지 않는 이유: 소니_라이선스_정리.html</footer>
+</main>
+</body>
+</html>

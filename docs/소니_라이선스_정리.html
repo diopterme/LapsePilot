@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소니 라이선스 정리</title>
+<style>
+:root {
+  --bg: #f6f5f2; --card: #ffffff; --text: #1d1d1f; --sub: #5f6368; --line: #e3e1dc;
+  --ok: #1a7f4b; --ok-bg: #e6f4ec; --warn: #a15c00; --warn-bg: #fdf1df; --no: #b3261e; --no-bg: #fbe9e7;
+  --accent: #2f5bd3; --accent-bg: #e8eefc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --card: #222225; --text: #ececec; --sub: #a0a0a6; --line: #36363b;
+    --ok: #5fd39a; --ok-bg: #173226; --warn: #f0b45c; --warn-bg: #3a2c16; --no: #ff8a80; --no-bg: #3d1d1b;
+    --accent: #8fb0ff; --accent-bg: #1f2a45;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 40px 0 12px; }
+.sub { color: var(--sub); margin: 0 0 24px; font-size: 15px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.answer { border-left: 6px solid var(--accent); }
+.answer p { margin: 6px 0; }
+.answer b { font-size: 18px; }
+.rows { display: grid; gap: 10px; }
+.row { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: start; }
+.badge { display: inline-block; text-align: center; font-weight: 700; border-radius: 999px; padding: 4px 0; font-size: 15px; }
+.ok { color: var(--ok); background: var(--ok-bg); }
+.warn { color: var(--warn); background: var(--warn-bg); }
+.no { color: var(--no); background: var(--no-bg); }
+.row .what { font-weight: 700; }
+.row .why { color: var(--sub); font-size: 15px; margin-top: 2px; }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.step { flex: 1 1 150px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; position: relative; }
+.step .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent); color: var(--card); font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.step p { margin: 0; font-size: 15px; }
+.step small { display: block; color: var(--sub); margin-top: 4px; font-size: 13px; }
+.files { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.box { border-radius: 12px; padding: 14px; border: 1px solid var(--line); background: var(--card); }
+.box h3 { margin: 0 0 8px; font-size: 16px; }
+.chip { display: inline-block; border-radius: 8px; padding: 3px 9px; margin: 3px 4px 3px 0; font-size: 14px; }
+.chip.ours { background: var(--accent-bg); color: var(--accent); }
+.chip.sony { background: var(--warn-bg); color: var(--warn); }
+.chip.gone { background: var(--no-bg); color: var(--no); text-decoration: line-through; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two .card h3 { margin: 0 0 6px; font-size: 16px; }
+.two .card p { margin: 4px 0; font-size: 15px; }
+.tag { font-size: 13px; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
+footer { margin-top: 40px; color: var(--sub); font-size: 13px; }
+footer a { color: var(--accent); }
+@media (max-width: 560px) {
+  .files, .two { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 76px 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>소니 라이선스 정리</h1>
+  <p class="sub">GitHub 공개 · 릴리즈 올리기 전에 알아야 할 것</p>
+
+  <div class="card answer">
+    <p><b>코드는 올려도 됩니다.</b></p>
+    <p><b>완성본에 소니 파일을 넣으면 안 됩니다.</b> (약관 위반 가능성이 큼)</p>
+    <p>소니 파일은 사용자가 소니 사이트에서 직접 받게 하면 됩니다.</p>
+  </div>
+
+  <h2>1. 무엇을 올려도 되나</h2>
+  <div class="card rows">
+    <div class="row">
+      <span class="badge ok">됨</span>
+      <div><div class="what">우리 코드 (GitHub 저장소)</div>
+        <div class="why">소니 파일은 이미 저장소에서 빠져 있습니다.</div></div>
+    </div>
+    <div class="row">
+      <span class="badge warn">위험</span>
+      <div><div class="what">완성본 안의 소니 실행 파일</div>
+        <div class="why">약관은 "앱 안에 떼어낼 수 없게" 넣을 때만 허락합니다. 지금 완성본은 소니 파일이 따로 들어 있어 꺼낼 수 있습니다. 소니 SDK를 쓰는 다른 공개 프로젝트도 모두 안 넣습니다.</div></div>
+    </div>
+    <div class="row">
+      <span class="badge no">안 됨</span>
+      <div><div class="what">소니 헤더 파일</div>
+        <div class="why">허락 범위 밖입니다. 지금 파이 묶음에 들어가 있습니다.</div></div>
+    </div>
+    <div class="row">
+      <span class="badge no">안 됨</span>
+      <div><div class="what">소니 설명서 · 예제</div>
+        <div class="why">허락 범위 밖입니다.</div></div>
+    </div>
+  </div>
+
+  <h2>2. 소니 헤더 파일이란</h2>
+  <p>프로그램을 <b>만들 때만</b> 쓰는 소니 파일입니다. 소니 기능의 이름과 쓰는 방법이 적혀 있습니다. 다 만든 뒤에는 필요 없습니다.</p>
+  <div class="files">
+    <div class="box">
+      <h3>만들 때 필요한 것</h3>
+      <span class="chip ours">우리 코드</span>
+      <span class="chip sony">소니 헤더</span>
+      <span class="chip sony">소니 실행 파일</span>
+    </div>
+    <div class="box">
+      <h3>돌릴 때 필요한 것</h3>
+      <span class="chip ours">완성본</span>
+      <span class="chip sony">소니 실행 파일</span>
+      <span class="chip gone">소니 헤더</span>
+    </div>
+  </div>
+
+  <h2>3. 안전하게 올리는 방법</h2>
+  <div class="two">
+    <div class="card">
+      <h3><span class="tag ok">추천</span> 소니 파일 없이 올리기</h3>
+      <p>릴리즈에는 우리 파일만 올립니다.</p>
+      <p>사용자가 소니 SDK를 직접 받아 넣습니다.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag warn">다른 길</span> 소니에 허락받기</h3>
+      <p>소니에 물어 서면 허락을 받으면 지금처럼 넣어 올립니다.</p>
+      <p>이때는 처음 켤 때 동의 화면이 꼭 필요합니다.</p>
+    </div>
+  </div>
+
+  <p style="margin-top:20px"><b>추천 방법에서 사용자가 하는 일</b></p>
+  <div class="flow">
+    <div class="step"><span class="n">1</span><p>릴리즈에서 LapsePilot을 받습니다</p><small>우리 파일만 들어 있음</small></div>
+    <div class="step"><span class="n">2</span><p>소니 사이트에서 SDK를 받습니다</p><small>이때 소니 약관에 직접 동의</small></div>
+    <div class="step"><span class="n">3</span><p>받은 zip을 넣습니다</p><small>넣는 도구는 이미 있음</small></div>
+    <div class="step"><span class="n">4</span><p>씁니다</p></div>
+  </div>
+
+  <h2>4. 설치할 때 동의 화면</h2>
+  <div class="card">
+    <p style="margin:0 0 8px">띄울 수 있습니다.</p>
+    <p style="margin:4px 0">· 파이: 설치 명령을 돌릴 때</p>
+    <p style="margin:4px 0">· 맥 · 리눅스 앱: 처음 켤 때</p>
+    <p style="margin:12px 0 0; color: var(--sub); font-size: 15px">약관이 요구하는 내용: 카메라 보증이 안 될 수 있다는 점, 금지된 사용법. 추천 방법이면 사용자가 소니 사이트에서 직접 동의합니다.</p>
+  </div>
+
+  <footer>
+    약관을 읽고 정리한 것이며 법률 자문은 아닙니다. 약관은 일본 법을 따릅니다.<br>
+    출처:
+    <a href="https://support.d-imaging.sony.co.jp/app/sdk/licenseagreement_d/en.html">소니 SDK 약관</a> ·
+    <a href="https://github.com/bgrigsby8/sony-remote">sony-remote</a> ·
+    <a href="https://github.com/PICKLERICK2005/CrSDKPy">CrSDKPy</a>
+  </footer>
+</main>
+</body>
+</html>

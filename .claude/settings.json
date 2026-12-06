@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r \".tool_input.file_path // .tool_response.filePath\"); case \"$f\" in *.rs) cd \"$CLAUDE_PROJECT_DIR\" && cargo fmt && out=$(cargo clippy --all-targets -q --message-format short 2>&1); if [ -n \"$out\" ]; then printf \"%s\\n\" \"$out\" >&2; exit 2; fi;; esac",
+            "timeout": 300,
+            "statusMessage": "cargo fmt · clippy"
+          }
+        ]
+      }
+    ]
+  }
+}

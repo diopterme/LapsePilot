@@ -1,0 +1,13 @@
+[Unit]
+Description=LapsePilot wifi — 목록 와이파이, 없으면 자체 와이파이
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/opt/lapsepilot/deploy/wifi.sh watch
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

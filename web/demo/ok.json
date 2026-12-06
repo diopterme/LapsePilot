@@ -1,0 +1,1049 @@
+{
+ "running": true,
+ "started_at": 1789902600.0,
+ "now": 1789910400.0,
+ "cut": 412,
+ "trigger": "external",
+ "interval_s": 19,
+ "measured_interval_s": 19.1,
+ "exposure": {
+  "shutter_speed": {
+   "index": 28,
+   "count": 30,
+   "display": "10\"",
+   "min": "1/250",
+   "max": "15\""
+  },
+  "f_number": {
+   "index": 1,
+   "count": 10,
+   "display": "f/2.8",
+   "min": "f/2.8",
+   "max": "f/8"
+  },
+  "iso": {
+   "index": 3,
+   "count": 19,
+   "display": "ISO 160",
+   "min": "ISO 100",
+   "max": "ISO 6400"
+  }
+ },
+ "order": [
+  "shutter_speed",
+  "f_number",
+  "iso"
+ ],
+ "reference": 0.0,
+ "deviation": -0.34,
+ "threshold": 0.2,
+ "next_action": "다음 컷에 셔터 10\" -> 13\"",
+ "night_lock": {
+  "manual": false,
+  "scheduled": true,
+  "start": "23:00",
+  "end": "03:30",
+  "active": false,
+  "released": false
+ },
+ "last_image": {
+  "path": "/tmp/lapsepilot-images/DSC00412.JPG",
+  "t": 1789910396.0,
+  "brightness": -0.31
+ },
+ "last_verify": {
+  "cut": 411,
+  "ok": true,
+  "text": "확정"
+ },
+ "graph": [
+  {
+   "cut": 292,
+   "t": 1789908120.0,
+   "brightness": -0.05,
+   "smoothed": -0.05,
+   "reference": 0.0
+  },
+  {
+   "cut": 293,
+   "t": 1789908139.0,
+   "brightness": -0.06,
+   "smoothed": -0.054,
+   "reference": 0.0
+  },
+  {
+   "cut": 294,
+   "t": 1789908158.0,
+   "brightness": -0.16,
+   "smoothed": -0.097,
+   "reference": 0.0
+  },
+  {
+   "cut": 295,
+   "t": 1789908177.0,
+   "brightness": -0.237,
+   "smoothed": -0.153,
+   "reference": 0.0
+  },
+  {
+   "cut": 296,
+   "t": 1789908196.0,
+   "brightness": -0.23,
+   "smoothed": -0.184,
+   "reference": 0.0
+  },
+  {
+   "cut": 297,
+   "t": 1789908215.0,
+   "brightness": -0.268,
+   "smoothed": -0.217,
+   "reference": 0.0
+  },
+  {
+   "cut": 298,
+   "t": 1789908234.0,
+   "brightness": -0.378,
+   "smoothed": -0.282,
+   "reference": 0.0
+  },
+  {
+   "cut": 299,
+   "t": 1789908253.0,
+   "brightness": -0.425,
+   "smoothed": -0.339,
+   "reference": 0.0
+  },
+  {
+   "cut": 300,
+   "t": 1789908272.0,
+   "brightness": -0.416,
+   "smoothed": -0.37,
+   "reference": 0.0
+  },
+  {
+   "cut": 301,
+   "t": 1789908291.0,
+   "brightness": -0.034,
+   "smoothed": -0.235,
+   "reference": 0.0
+  },
+  {
+   "cut": 302,
+   "t": 1789908310.0,
+   "brightness": -0.138,
+   "smoothed": -0.197,
+   "reference": 0.0
+  },
+  {
+   "cut": 303,
+   "t": 1789908329.0,
+   "brightness": -0.156,
+   "smoothed": -0.18,
+   "reference": 0.0
+  },
+  {
+   "cut": 304,
+   "t": 1789908348.0,
+   "brightness": -0.16,
+   "smoothed": -0.172,
+   "reference": 0.0
+  },
+  {
+   "cut": 305,
+   "t": 1789908367.0,
+   "brightness": -0.254,
+   "smoothed": -0.205,
+   "reference": 0.0
+  },
+  {
+   "cut": 306,
+   "t": 1789908386.0,
+   "brightness": -0.339,
+   "smoothed": -0.259,
+   "reference": 0.0
+  },
+  {
+   "cut": 307,
+   "t": 1789908405.0,
+   "brightness": -0.336,
+   "smoothed": -0.289,
+   "reference": 0.0
+  },
+  {
+   "cut": 308,
+   "t": 1789908424.0,
+   "brightness": -0.365,
+   "smoothed": -0.32,
+   "reference": 0.0
+  },
+  {
+   "cut": 309,
+   "t": 1789908443.0,
+   "brightness": -0.473,
+   "smoothed": -0.381,
+   "reference": 0.0
+  },
+  {
+   "cut": 310,
+   "t": 1789908462.0,
+   "brightness": -0.079,
+   "smoothed": -0.26,
+   "reference": 0.0
+  },
+  {
+   "cut": 311,
+   "t": 1789908481.0,
+   "brightness": -0.069,
+   "smoothed": -0.184,
+   "reference": 0.0
+  },
+  {
+   "cut": 312,
+   "t": 1789908500.0,
+   "brightness": -0.129,
+   "smoothed": -0.162,
+   "reference": 0.0
+  },
+  {
+   "cut": 313,
+   "t": 1789908519.0,
+   "brightness": -0.236,
+   "smoothed": -0.192,
+   "reference": 0.0
+  },
+  {
+   "cut": 314,
+   "t": 1789908538.0,
+   "brightness": -0.262,
+   "smoothed": -0.22,
+   "reference": 0.0
+  },
+  {
+   "cut": 315,
+   "t": 1789908557.0,
+   "brightness": -0.261,
+   "smoothed": -0.236,
+   "reference": 0.0
+  },
+  {
+   "cut": 316,
+   "t": 1789908576.0,
+   "brightness": -0.348,
+   "smoothed": -0.281,
+   "reference": 0.0
+  },
+  {
+   "cut": 317,
+   "t": 1789908595.0,
+   "brightness": -0.44,
+   "smoothed": -0.345,
+   "reference": 0.0
+  },
+  {
+   "cut": 318,
+   "t": 1789908614.0,
+   "brightness": -0.441,
+   "smoothed": -0.383,
+   "reference": 0.0
+  },
+  {
+   "cut": 319,
+   "t": 1789908633.0,
+   "brightness": -0.012,
+   "smoothed": -0.235,
+   "reference": 0.0
+  },
+  {
+   "cut": 320,
+   "t": 1789908652.0,
+   "brightness": -0.118,
+   "smoothed": -0.188,
+   "reference": 0.0
+  },
+  {
+   "cut": 321,
+   "t": 1789908671.0,
+   "brightness": -0.183,
+   "smoothed": -0.186,
+   "reference": 0.0
+  },
+  {
+   "cut": 322,
+   "t": 1789908690.0,
+   "brightness": -0.173,
+   "smoothed": -0.181,
+   "reference": 0.0
+  },
+  {
+   "cut": 323,
+   "t": 1789908709.0,
+   "brightness": -0.224,
+   "smoothed": -0.198,
+   "reference": 0.0
+  },
+  {
+   "cut": 324,
+   "t": 1789908728.0,
+   "brightness": -0.334,
+   "smoothed": -0.252,
+   "reference": 0.0
+  },
+  {
+   "cut": 325,
+   "t": 1789908747.0,
+   "brightness": -0.367,
+   "smoothed": -0.298,
+   "reference": 0.0
+  },
+  {
+   "cut": 326,
+   "t": 1789908766.0,
+   "brightness": -0.362,
+   "smoothed": -0.324,
+   "reference": 0.0
+  },
+  {
+   "cut": 327,
+   "t": 1789908785.0,
+   "brightness": -0.442,
+   "smoothed": -0.371,
+   "reference": 0.0
+  },
+  {
+   "cut": 328,
+   "t": 1789908804.0,
+   "brightness": -0.09,
+   "smoothed": -0.259,
+   "reference": 0.0
+  },
+  {
+   "cut": 329,
+   "t": 1789908823.0,
+   "brightness": -0.097,
+   "smoothed": -0.194,
+   "reference": 0.0
+  },
+  {
+   "cut": 330,
+   "t": 1789908842.0,
+   "brightness": -0.111,
+   "smoothed": -0.161,
+   "reference": 0.0
+  },
+  {
+   "cut": 331,
+   "t": 1789908861.0,
+   "brightness": -0.213,
+   "smoothed": -0.182,
+   "reference": 0.0
+  },
+  {
+   "cut": 332,
+   "t": 1789908880.0,
+   "brightness": -0.286,
+   "smoothed": -0.223,
+   "reference": 0.0
+  },
+  {
+   "cut": 333,
+   "t": 1789908899.0,
+   "brightness": -0.278,
+   "smoothed": -0.245,
+   "reference": 0.0
+  },
+  {
+   "cut": 334,
+   "t": 1789908918.0,
+   "brightness": -0.32,
+   "smoothed": -0.275,
+   "reference": 0.0
+  },
+  {
+   "cut": 335,
+   "t": 1789908937.0,
+   "brightness": -0.43,
+   "smoothed": -0.337,
+   "reference": 0.0
+  },
+  {
+   "cut": 336,
+   "t": 1789908956.0,
+   "brightness": -0.473,
+   "smoothed": -0.391,
+   "reference": 0.0
+  },
+  {
+   "cut": 337,
+   "t": 1789908975.0,
+   "brightness": -0.014,
+   "smoothed": -0.24,
+   "reference": 0.0
+  },
+  {
+   "cut": 338,
+   "t": 1789908994.0,
+   "brightness": -0.087,
+   "smoothed": -0.179,
+   "reference": 0.0
+  },
+  {
+   "cut": 339,
+   "t": 1789909013.0,
+   "brightness": -0.189,
+   "smoothed": -0.183,
+   "reference": 0.0
+  },
+  {
+   "cut": 340,
+   "t": 1789909032.0,
+   "brightness": -0.203,
+   "smoothed": -0.191,
+   "reference": 0.0
+  },
+  {
+   "cut": 341,
+   "t": 1789909051.0,
+   "brightness": -0.21,
+   "smoothed": -0.199,
+   "reference": 0.0
+  },
+  {
+   "cut": 342,
+   "t": 1789909070.0,
+   "brightness": -0.307,
+   "smoothed": -0.242,
+   "reference": 0.0
+  },
+  {
+   "cut": 343,
+   "t": 1789909089.0,
+   "brightness": -0.388,
+   "smoothed": -0.3,
+   "reference": 0.0
+  },
+  {
+   "cut": 344,
+   "t": 1789909108.0,
+   "brightness": -0.383,
+   "smoothed": -0.334,
+   "reference": 0.0
+  },
+  {
+   "cut": 345,
+   "t": 1789909127.0,
+   "brightness": -0.416,
+   "smoothed": -0.367,
+   "reference": 0.0
+  },
+  {
+   "cut": 346,
+   "t": 1789909146.0,
+   "brightness": -0.076,
+   "smoothed": -0.25,
+   "reference": 0.0
+  },
+  {
+   "cut": 347,
+   "t": 1789909165.0,
+   "brightness": -0.127,
+   "smoothed": -0.201,
+   "reference": 0.0
+  },
+  {
+   "cut": 348,
+   "t": 1789909184.0,
+   "brightness": -0.117,
+   "smoothed": -0.168,
+   "reference": 0.0
+  },
+  {
+   "cut": 349,
+   "t": 1789909203.0,
+   "brightness": -0.181,
+   "smoothed": -0.173,
+   "reference": 0.0
+  },
+  {
+   "cut": 350,
+   "t": 1789909222.0,
+   "brightness": -0.287,
+   "smoothed": -0.219,
+   "reference": 0.0
+  },
+  {
+   "cut": 351,
+   "t": 1789909241.0,
+   "brightness": -0.309,
+   "smoothed": -0.255,
+   "reference": 0.0
+  },
+  {
+   "cut": 352,
+   "t": 1789909260.0,
+   "brightness": -0.31,
+   "smoothed": -0.277,
+   "reference": 0.0
+  },
+  {
+   "cut": 353,
+   "t": 1789909279.0,
+   "brightness": -0.401,
+   "smoothed": -0.327,
+   "reference": 0.0
+  },
+  {
+   "cut": 354,
+   "t": 1789909298.0,
+   "brightness": -0.49,
+   "smoothed": -0.392,
+   "reference": 0.0
+  },
+  {
+   "cut": 355,
+   "t": 1789909317.0,
+   "brightness": -0.039,
+   "smoothed": -0.251,
+   "reference": 0.0
+  },
+  {
+   "cut": 356,
+   "t": 1789909336.0,
+   "brightness": -0.063,
+   "smoothed": -0.176,
+   "reference": 0.0
+  },
+  {
+   "cut": 357,
+   "t": 1789909355.0,
+   "brightness": -0.171,
+   "smoothed": -0.174,
+   "reference": 0.0
+  },
+  {
+   "cut": 358,
+   "t": 1789909374.0,
+   "brightness": -0.231,
+   "smoothed": -0.197,
+   "reference": 0.0
+  },
+  {
+   "cut": 359,
+   "t": 1789909393.0,
+   "brightness": -0.221,
+   "smoothed": -0.207,
+   "reference": 0.0
+  },
+  {
+   "cut": 360,
+   "t": 1789909412.0,
+   "brightness": -0.276,
+   "smoothed": -0.234,
+   "reference": 0.0
+  },
+  {
+   "cut": 361,
+   "t": 1789909431.0,
+   "brightness": -0.385,
+   "smoothed": -0.295,
+   "reference": 0.0
+  },
+  {
+   "cut": 362,
+   "t": 1789909450.0,
+   "brightness": -0.415,
+   "smoothed": -0.343,
+   "reference": 0.0
+  },
+  {
+   "cut": 363,
+   "t": 1789909469.0,
+   "brightness": -0.411,
+   "smoothed": -0.37,
+   "reference": 0.0
+  },
+  {
+   "cut": 364,
+   "t": 1789909488.0,
+   "brightness": -0.045,
+   "smoothed": -0.24,
+   "reference": 0.0
+  },
+  {
+   "cut": 365,
+   "t": 1789909507.0,
+   "brightness": -0.14,
+   "smoothed": -0.2,
+   "reference": 0.0
+  },
+  {
+   "cut": 366,
+   "t": 1789909526.0,
+   "brightness": -0.145,
+   "smoothed": -0.178,
+   "reference": 0.0
+  },
+  {
+   "cut": 367,
+   "t": 1789909545.0,
+   "brightness": -0.161,
+   "smoothed": -0.171,
+   "reference": 0.0
+  },
+  {
+   "cut": 368,
+   "t": 1789909564.0,
+   "brightness": -0.265,
+   "smoothed": -0.209,
+   "reference": 0.0
+  },
+  {
+   "cut": 369,
+   "t": 1789909583.0,
+   "brightness": -0.335,
+   "smoothed": -0.259,
+   "reference": 0.0
+  },
+  {
+   "cut": 370,
+   "t": 1789909602.0,
+   "brightness": -0.326,
+   "smoothed": -0.286,
+   "reference": 0.0
+  },
+  {
+   "cut": 371,
+   "t": 1789909621.0,
+   "brightness": -0.372,
+   "smoothed": -0.32,
+   "reference": 0.0
+  },
+  {
+   "cut": 372,
+   "t": 1789909640.0,
+   "brightness": -0.482,
+   "smoothed": -0.385,
+   "reference": 0.0
+  },
+  {
+   "cut": 373,
+   "t": 1789909659.0,
+   "brightness": -0.07,
+   "smoothed": -0.259,
+   "reference": 0.0
+  },
+  {
+   "cut": 374,
+   "t": 1789909678.0,
+   "brightness": -0.063,
+   "smoothed": -0.181,
+   "reference": 0.0
+  },
+  {
+   "cut": 375,
+   "t": 1789909697.0,
+   "brightness": -0.139,
+   "smoothed": -0.164,
+   "reference": 0.0
+  },
+  {
+   "cut": 376,
+   "t": 1789909716.0,
+   "brightness": -0.24,
+   "smoothed": -0.194,
+   "reference": 0.0
+  },
+  {
+   "cut": 377,
+   "t": 1789909735.0,
+   "brightness": -0.251,
+   "smoothed": -0.217,
+   "reference": 0.0
+  },
+  {
+   "cut": 378,
+   "t": 1789909754.0,
+   "brightness": -0.26,
+   "smoothed": -0.234,
+   "reference": 0.0
+  },
+  {
+   "cut": 379,
+   "t": 1789909773.0,
+   "brightness": -0.36,
+   "smoothed": -0.284,
+   "reference": 0.0
+  },
+  {
+   "cut": 380,
+   "t": 1789909792.0,
+   "brightness": -0.437,
+   "smoothed": -0.346,
+   "reference": 0.0
+  },
+  {
+   "cut": 381,
+   "t": 1789909811.0,
+   "brightness": -0.431,
+   "smoothed": -0.38,
+   "reference": 0.0
+  },
+  {
+   "cut": 382,
+   "t": 1789909830.0,
+   "brightness": -0.018,
+   "smoothed": -0.235,
+   "reference": 0.0
+  },
+  {
+   "cut": 383,
+   "t": 1789909849.0,
+   "brightness": -0.128,
+   "smoothed": -0.192,
+   "reference": 0.0
+  },
+  {
+   "cut": 384,
+   "t": 1789909868.0,
+   "brightness": -0.175,
+   "smoothed": -0.185,
+   "reference": 0.0
+  },
+  {
+   "cut": 385,
+   "t": 1789909887.0,
+   "brightness": -0.166,
+   "smoothed": -0.178,
+   "reference": 0.0
+  },
+  {
+   "cut": 386,
+   "t": 1789909906.0,
+   "brightness": -0.234,
+   "smoothed": -0.2,
+   "reference": 0.0
+  },
+  {
+   "cut": 387,
+   "t": 1789909925.0,
+   "brightness": -0.338,
+   "smoothed": -0.255,
+   "reference": 0.0
+  },
+  {
+   "cut": 388,
+   "t": 1789909944.0,
+   "brightness": -0.356,
+   "smoothed": -0.296,
+   "reference": 0.0
+  },
+  {
+   "cut": 389,
+   "t": 1789909963.0,
+   "brightness": -0.36,
+   "smoothed": -0.321,
+   "reference": 0.0
+  },
+  {
+   "cut": 390,
+   "t": 1789909982.0,
+   "brightness": -0.454,
+   "smoothed": -0.374,
+   "reference": 0.0
+  },
+  {
+   "cut": 391,
+   "t": 1789910001.0,
+   "brightness": -0.089,
+   "smoothed": -0.26,
+   "reference": 0.0
+  },
+  {
+   "cut": 392,
+   "t": 1789910020.0,
+   "brightness": -0.086,
+   "smoothed": -0.191,
+   "reference": 0.0
+  },
+  {
+   "cut": 393,
+   "t": 1789910039.0,
+   "brightness": -0.115,
+   "smoothed": -0.16,
+   "reference": 0.0
+  },
+  {
+   "cut": 394,
+   "t": 1789910058.0,
+   "brightness": -0.223,
+   "smoothed": -0.185,
+   "reference": 0.0
+  },
+  {
+   "cut": 395,
+   "t": 1789910077.0,
+   "brightness": -0.279,
+   "smoothed": -0.223,
+   "reference": 0.0
+  },
+  {
+   "cut": 396,
+   "t": 1789910096.0,
+   "brightness": -0.269,
+   "smoothed": -0.242,
+   "reference": 0.0
+  },
+  {
+   "cut": 397,
+   "t": 1789910115.0,
+   "brightness": -0.328,
+   "smoothed": -0.276,
+   "reference": 0.0
+  },
+  {
+   "cut": 398,
+   "t": 1789910134.0,
+   "brightness": -0.436,
+   "smoothed": -0.34,
+   "reference": 0.0
+  },
+  {
+   "cut": 399,
+   "t": 1789910153.0,
+   "brightness": -0.462,
+   "smoothed": -0.389,
+   "reference": 0.0
+  },
+  {
+   "cut": 400,
+   "t": 1789910172.0,
+   "brightness": -0.011,
+   "smoothed": -0.238,
+   "reference": 0.0
+  },
+  {
+   "cut": 401,
+   "t": 1789910191.0,
+   "brightness": -0.098,
+   "smoothed": -0.182,
+   "reference": 0.0
+  },
+  {
+   "cut": 402,
+   "t": 1789910210.0,
+   "brightness": -0.19,
+   "smoothed": -0.185,
+   "reference": 0.0
+  },
+  {
+   "cut": 403,
+   "t": 1789910229.0,
+   "brightness": -0.192,
+   "smoothed": -0.188,
+   "reference": 0.0
+  },
+  {
+   "cut": 404,
+   "t": 1789910248.0,
+   "brightness": -0.212,
+   "smoothed": -0.198,
+   "reference": 0.0
+  },
+  {
+   "cut": 405,
+   "t": 1789910267.0,
+   "brightness": -0.318,
+   "smoothed": -0.246,
+   "reference": 0.0
+  },
+  {
+   "cut": 406,
+   "t": 1789910286.0,
+   "brightness": -0.383,
+   "smoothed": -0.301,
+   "reference": 0.0
+  },
+  {
+   "cut": 407,
+   "t": 1789910305.0,
+   "brightness": -0.374,
+   "smoothed": -0.33,
+   "reference": 0.0
+  },
+  {
+   "cut": 408,
+   "t": 1789910324.0,
+   "brightness": -0.424,
+   "smoothed": -0.367,
+   "reference": 0.0
+  },
+  {
+   "cut": 409,
+   "t": 1789910343.0,
+   "brightness": -0.083,
+   "smoothed": -0.254,
+   "reference": 0.0
+  },
+  {
+   "cut": 410,
+   "t": 1789910362.0,
+   "brightness": -0.118,
+   "smoothed": -0.199,
+   "reference": 0.0
+  },
+  {
+   "cut": 411,
+   "t": 1789910381.0,
+   "brightness": -0.112,
+   "smoothed": -0.164,
+   "reference": 0.0
+  }
+ ],
+ "limits": {
+  "blocked": [],
+  "all": false
+ },
+ "log": [
+  {
+   "t": 1789902600.0,
+   "cut": 0,
+   "kind": "start",
+   "text": "촬영 시작 — ISO 100 f/2.8 1/15"
+  },
+  {
+   "t": 1789904640.0,
+   "cut": 0,
+   "kind": "change",
+   "text": "ISO 100 -> ISO 125",
+   "status": "확정"
+  },
+  {
+   "t": 1789906140.0,
+   "cut": 0,
+   "kind": "change",
+   "text": "ISO 125 -> ISO 160",
+   "status": "확정"
+  },
+  {
+   "t": 1789907520.0,
+   "cut": 0,
+   "kind": "change",
+   "text": "셔터 5\" -> 6\"",
+   "status": "확정"
+  },
+  {
+   "t": 1789909020.0,
+   "cut": 0,
+   "kind": "change",
+   "text": "셔터 8\" -> 10\"",
+   "status": "확정"
+  }
+ ],
+ "warnings": [],
+ "camera": {
+  "connection": "connected",
+  "model": "ILCE-7RM4",
+  "priority_key_settings": "PC",
+  "battery_remain": "82",
+  "media_slot1_remaining_number": "1840"
+ },
+ "notices": [],
+ "time_sync": {
+  "synced": true,
+  "source": "phone"
+ },
+ "config": {
+  "trigger": "external",
+  "exposure_by": "controller",
+  "interval_s": 19,
+  "planned_shots": 1516,
+  "fps": 24,
+  "sensitivity": "normal",
+  "order": [
+   "shutter_speed",
+   "f_number",
+   "iso"
+  ],
+  "shutter_min": 0.004,
+  "shutter_max": 15.0,
+  "f_min": 2.8,
+  "f_max": 8.0,
+  "iso_min": 100,
+  "iso_max": 6400,
+  "overhead_s": 2.74,
+  "target_ev": 0.0,
+  "night_lock_scheduled": false,
+  "night_lock_start": "23:00",
+  "night_lock_end": "03:30",
+  "reference_ramp": false,
+  "reference_ramp_start": "18:30",
+  "reference_ramp_end": "20:00",
+  "reference_ramp_dawn": true,
+  "reference_ramp_dawn_start": "04:30",
+  "reference_ramp_dawn_end": "06:00",
+  "reference_ramp_ev": -2.0,
+  "interval_ramp": false,
+  "interval_ramp_start": "18:30",
+  "interval_ramp_end": "20:00",
+  "interval_ramp_dawn": true,
+  "interval_ramp_dawn_start": "04:30",
+  "interval_ramp_dawn_end": "06:00",
+  "interval_ramp_to_s": 30,
+  "latitude": 36.3064,
+  "longitude": 127.5714,
+  "jpg_keep": 20,
+  "planned_start": "19:00",
+  "stop_on_missed": true
+ },
+ "usb_warning": "USB로 누르면 컨트롤러가 멈출 때 촬영도 멈춥니다.",
+ "system": {
+  "temp_c": 52.4,
+  "throttled_now": false,
+  "throttled_past": false,
+  "under_voltage_now": false,
+  "under_voltage_past": false,
+  "disk_free_bytes": 21400000000,
+  "disk_total_bytes": 59000000000,
+  "cpu_percent": 12.0,
+  "mem_percent": 31.0,
+  "uptime_s": 18720.0,
+  "raspberry_pi": true,
+  "battery_percent": null,
+  "battery_plugged": null
+ },
+ "verdict": {
+  "level": "ok",
+  "reasons": []
+ },
+ "planned_shots": 1516,
+ "last_cut_s": 15.61,
+ "next_cut_in_s": 12.0,
+ "exposure_by": "controller",
+ "uses_clock": true,
+ "interval_ramp": {
+  "on": false,
+  "start": "18:30",
+  "end": "20:00",
+  "dawn": true,
+  "dawn_start": "04:30",
+  "dawn_end": "06:00",
+  "from_s": 19,
+  "to_s": 30
+ },
+ "reference_ramp": {
+  "on": false,
+  "start": "18:30",
+  "end": "20:00",
+  "ev": -2.0,
+  "dawn": true,
+  "dawn_start": "04:30",
+  "dawn_end": "06:00",
+  "offset_ev": 0.0
+ },
+ "resumed": false,
+ "missed_cuts": 0,
+ "blurred": false,
+ "last_cut_at": 1789910396.0,
+ "reference_nudge_ev": 0.0,
+ "desktop": false,
+ "lan_ip": null
+}
