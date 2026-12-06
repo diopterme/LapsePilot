@@ -33,31 +33,35 @@ The interface is in Korean only.
 | <img src="docs/readme/p-setup.jpg" width="240" alt="Setup page asking how to control the Pi"> | <img src="docs/readme/p-check.jpg" width="240" alt="Check page with a test photo"> | <img src="docs/readme/p-monitor.jpg" width="240" alt="Monitor page during a shoot"> |
 | After the install, open the Pi's address. The setup page asks for a settings password, a screen mode, the Pi's own Wi-Fi and the Sony SDK. | Press the full check. It lists the camera settings to change and takes a test photo. | Start the shoot. The monitor shows the last photo, the next exposure change and when the shoot ends. |
 
-## Highlights
+## Main features
 
 ### Night schedule
 
 <img src="docs/readme/f-night.jpg" width="800" alt="Night schedule: one day bar with the sun, twilight, darkness, the moon and the Milky Way, plus the shoot, the ramps and the night lock">
 
-From the latitude and longitude of the shooting spot, LapsePilot works out the night's sun, twilight, full darkness, moon and Milky Way, and draws them on one bar for the day. The Pi does the math itself, so it needs no internet.
+LapsePilot uses the latitude and longitude of the shooting spot to work out the times of the night's sunset, twilight, full darkness, moon and Milky Way. It draws them on one bar that spans the day. The Pi does the math, so it needs no internet.
 
-- The bar colors are day, sunset glow and darkness. Stars mark darkness with no moon. Purple marks the hours the Milky Way is up.
-- The curves above the bar are the height of the moon (white) and the Milky Way (purple). The moon sits where it is now, in today's phase.
-- The lines above and below the bar are the shoot and the ramps. The dashed box is the night lock. The red line is now.
+- The bar colors show day, sunset glow and darkness. Stars mark darkness with no moon, and purple marks the hours the Milky Way is up.
+- The curves above the bar show the height of the moon (white) and the Milky Way (purple). The moon icon sits where the moon is now, in today's phase.
+- The colored lines above and below the bar are the shoot and the ramps, and the dashed box is the night lock. The red vertical line is the current time.
 
-One line shows when it gets dark, when the moon rises and when the exposure will change.
+<table>
+<tr><th width="50%" align="left">Exposure following</th><th width="50%" align="left">Brightness graph</th></tr>
+<tr><td><img src="docs/readme/f-exposure.jpg" width="380" alt="Exposure card on the monitor: where the shutter, aperture and ISO sit within their limits, and the next change"></td><td><img src="docs/readme/f-graph.jpg" width="380" alt="Graph of the measured brightness of each shot against the target"></td></tr>
+<tr><td valign="top">As it gets darker, LapsePilot changes the shutter, then the aperture, then ISO, and reverses the order as it gets lighter. You set the order and the limits. On the monitor, the bars show where each value sits within its limits, and the line below says what changes on the next shot.</td><td valign="top">LapsePilot measures the brightness (EV) of each photo and plots it against the target. A yellow vertical line marks each shot where the exposure changed. In the field you can check whether the exposure keeps up with the light.</td></tr>
+</table>
 
-| Exposure following | Brightness graph |
-| :--- | :--- |
-| <img src="docs/readme/f-exposure.jpg" width="400" alt="Exposure card: where the shutter, aperture and ISO sit within their limits, and the next change"> | <img src="docs/readme/f-graph.jpg" width="400" alt="Graph of the measured brightness of each shot against the target"> |
-| As it gets darker, LapsePilot changes the shutter, then the aperture, then ISO, and goes back the other way as it gets lighter. You set the order, which ones to use and the limits. The monitor shows where each value sits within its limits and what changes on the next shot. | Each photo's brightness (EV) is measured and drawn with the target. Shots where the exposure changed get a yellow line. You can see in the field whether the exposure keeps up. |
-| **Ramping and night lock** | **Interval and shutter limit** |
-| <img src="docs/readme/f-ramp.jpg" width="260" alt="Settings for brightness ramping, interval ramping and the night lock"> | <img src="docs/readme/f-interval.jpg" width="400" alt="Interval, shot count, shooting time, video length and the shutter limit"> |
-| At sunset the target brightness drops a little at a time so the video darkens slowly (brightness ramping). At night the interval grows so a longer shutter fits (interval ramping). Both can go back at dawn. The [시간 알아서 채우기] (fill in) button sets the times from that night's darkness. Through full darkness the exposure stays put so it does not wander (night lock). | LapsePilot measures how long the camera takes to hand over each photo (overhead) and tells you how long the shutter can be within the interval. Enter a shot count and it works out the shooting time and the video length. |
+<table>
+<tr><th width="50%" align="left">Brightness ramping</th><th width="50%" align="left">Shutter limit</th></tr>
+<tr><td><img src="docs/readme/f-ramp.jpg" width="380" alt="Brightness ramping settings: start and end times, the brightness to reach, and the dawn return"></td><td><img src="docs/readme/f-interval.jpg" width="380" alt="Interval, shot count, shooting time, video fps and the shutter limit"></td></tr>
+<tr><td valign="top">At sunset the target brightness drops a little at a time, so the video darkens slowly. At dawn it returns to the original brightness. The [시간 알아서 채우기] (fill in) button sets that night's times, from sunset to the start of full darkness and from the end of full darkness to sunrise.</td><td valign="top">LapsePilot measures how long the camera takes to hand over each photo (overhead). From that it tells you the longest shutter that fits in the interval. Enter a shot count and it works out the shooting time and the video length.</td></tr>
+</table>
 
 ## More features
 
 - Presses the shutter on an interval. With an external intervalometer, it only sets the exposure.
+- At night the interval grows so a longer shutter fits (interval ramping). At dawn it goes back to the original interval.
+- Through full darkness the exposure stays fixed (night lock), so it does not wander when there is no light to follow. Each time the program starts, the lock window resets to that night's full darkness.
 - Turns on its own Wi-Fi when no known network is in range, so the phone can connect in the field.
 - Asks for a password only when someone changes settings. Watching, starting and stopping need no password.
 - Runs on a Pi with no screen (server mode), or shows the controls on a monitor plugged into the Pi (monitor mode).
