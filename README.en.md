@@ -5,7 +5,8 @@
 <h1 align="center">LapsePilot</h1>
 
 <p align="center">
-  Timelapse controller for Sony cameras. Plug the camera into a Raspberry Pi and run the shoot from your phone.
+  A timelapse controller that keeps adjusting shutter, aperture and ISO as the light changes, from sunset into the night.<br>
+  Plug the camera into a Raspberry Pi and run the shoot from a phone browser, even where there is no Wi-Fi router.
 </p>
 
 <p align="center">
@@ -41,9 +42,6 @@ The interface is in Korean only.
 - Turns on its own Wi-Fi when no known network is in range, so the phone can connect in the field.
 - Asks for a password only when someone changes settings. Watching, starting and stopping need no password.
 - Runs on a Pi with no screen (server mode), or shows the controls on a monitor plugged into the Pi (monitor mode).
-- Uses Sony's Camera Remote SDK if you add it. Without it, it uses libgphoto2.
-
-Tested with a Sony α7R IV and α7R V.
 
 ## Installation
 
@@ -74,6 +72,12 @@ With no known Wi-Fi, the Pi turns on its own network (the name you set on the se
 ## Privacy
 
 LapsePilot sends nothing to the internet. The Pi uses the internet only to install packages: during the install and when you turn on monitor mode.
+
+## Cameras
+
+- Tested with a Sony α7R IV and α7R V.
+- With Sony's Camera Remote SDK added, LapsePilot uses it. Without it, LapsePilot uses libgphoto2.
+- libgphoto2 also handles Canon, Nikon and other brands. Those cameras may work, but nobody has tested them yet, and some items on the check page may read wrong. If you try one, please tell us in an [issue](https://github.com/diopterme/LapsePilot/issues).
 
 ## Support
 
