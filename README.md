@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/diopterme/LapsePilot/releases/latest"><img src="https://img.shields.io/github/v/release/diopterme/LapsePilot" alt="최신 버전"></a>
-  <a href="https://github.com/diopterme/LapsePilot/releases"><img src="https://img.shields.io/github/downloads/diopterme/LapsePilot/total" alt="내려받기 수"></a>
+  <a href="https://github.com/diopterme/LapsePilot/releases"><img src="https://img.shields.io/github/downloads/diopterme/LapsePilot/total?color=blue" alt="내려받기 수"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/diopterme/LapsePilot" alt="라이선스: MIT"></a>
   <img src="https://img.shields.io/badge/platform-Raspberry%20Pi%204%20%7C%205-lightgrey" alt="플랫폼: 라즈베리파이 4 | 5">
 </p>
