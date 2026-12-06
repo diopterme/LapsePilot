@@ -57,6 +57,14 @@ const label = (cls, left, top, ...content) => {
   return tag;
 };
 
+function hitsMoon(tag, box) {
+  const a = tag.getBoundingClientRect();
+  return [...box.querySelectorAll(".sky-curve-pin, .sky-curve-alt")].some((node) => {
+    const b = node.getBoundingClientRect();
+    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  });
+}
+
 // now = 지금 금 자리(%) 또는 null(설정 화면). milky = 은하수도 그리나
 export function skyCurve(sun, { pct, now = null, milky = true }) {
   const track = sun?.track;
@@ -86,11 +94,13 @@ export function skyCurve(sun, { pct, now = null, milky = true }) {
   chart.append(...runs(count, (i) => track.moon[i] > 0).map((run) => line("sky-curve-moon faint", run, track.moon)),
     ...runs(count, (i) => track.moon[i] > 0 && night(i)).map((run) => line("sky-curve-moon", run, track.moon)));
 
+  let milkyTag = null;
   if (core) {
     const left = pct(core.start), flip = left > LABEL_FLIP;
     const start = track.milky[Math.round((left / 100) * (count - 1))];
-    box.append(label(`sky-curve-milky-tag${flip ? " flip" : ""}`, flip ? pct(core.end) : left, Math.max(y(start) - 17, 0),
-      "은하수 ", el("b", {}, `${core.start}~${core.end}`)));
+    milkyTag = label(`sky-curve-milky-tag${flip ? " flip" : ""}`, flip ? pct(core.end) : left, Math.max(y(start) - 17, 0),
+      "은하수 ", el("b", {}, `${core.start}~${core.end}`));
+    box.append(milkyTag);
   }
 
   // 달이 밤에 뜨면 뜨는 시각을 적고, 달 모양은 지금 있는 자리(아직 안 떴으면 뜨는 자리)에 둔다.
@@ -113,5 +123,7 @@ export function skyCurve(sun, { pct, now = null, milky = true }) {
     if (first >= 0) box.append(label("sky-curve-pin", x(first), Math.min(y(track.moon[first]), y(0) - MOON_SIZE / 2 + 1), moonShape(moon)));
   }
   if (now != null) box.append(el("i", { class: "sky-curve-now", style: `left:${now.toFixed(2)}%` }));
+  // 글자 폭은 화면에 붙어야 안다. 달과 겹치면 은하수 글자를 숨긴다 — 같은 시각이 막대 아래 설명에도 있다
+  if (milkyTag) requestAnimationFrame(() => { milkyTag.style.visibility = hitsMoon(milkyTag, box) ? "hidden" : ""; });
   return box;
 }
