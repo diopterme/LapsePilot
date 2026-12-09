@@ -24,11 +24,9 @@
   <img src="docs/readme/a-how.en.svg" width="800" alt="Animation: you press start on a phone, the Raspberry Pi takes a photo with the camera, the photo shows up on the phone and computer, and as it gets darker the Pi changes the shutter from 2 s to 2.5 s">
 </p>
 
-You do not need a laptop next to the camera. The Raspberry Pi, a small computer, presses the shutter and sets the exposure. You see the photos and adjust the camera in a browser on your phone or computer. There is no app to install on the phone.
+The Raspberry Pi presses the shutter at the interval you set and adjusts the exposure. You watch the photos and control the camera in a phone or computer browser, with no app to install. Outdoors with no router, you connect to the Pi's own Wi-Fi.
 
-Where there is no Wi-Fi router, the Pi turns on its own Wi-Fi. Connect your phone to it.
-
-Tested with a Sony α7R IV and α7R V. For other cameras, see [Cameras](#cameras). The interface is in Korean only.
+I have tested it with a Sony α7R IV and α7R V. Canon and Nikon cameras may work, but I haven't tried them. If you do, please [open an issue](https://github.com/diopterme/LapsePilot/issues) and tell me how it went. The interface is in Korean only.
 
 ## Main features
 
@@ -36,76 +34,63 @@ Tested with a Sony α7R IV and α7R V. For other cameras, see [Cameras](#cameras
 
 <img src="docs/readme/a-smooth.en.svg" width="800" alt="Animation: with the camera's auto exposure and a remote release the photo brightness jumps up and down, and with LapsePilot it stays nearly even">
 
-With only a remote release and the camera's auto exposure, the camera picks a new exposure for every shot. Put those photos together and the video flickers brighter and darker.
+With a remote release and the camera's auto exposure, the exposure differs from shot to shot and the video flickers. LapsePilot measures the brightness of each photo. Only when it drifts from the target does LapsePilot move the shutter, aperture or ISO, 1/3 stop (one click of the dial) at a time.
 
-LapsePilot measures the brightness of each photo and compares it with a target. You set the target when you start the shoot. When the photos drift from the target, LapsePilot changes the shutter, aperture or ISO by 1/3 stop. That is one click of the camera dial.
-
-- It looks at the last few photos together. If car headlights hit a single shot, the exposure does not change.
-- You set the limits, and the order in which the shutter, aperture and ISO change.
+Because it looks at the last few photos together, headlights in a single shot won't move the exposure. You can also set which of the three changes first and how far each may go.
 
 ### Check the shoot from your phone
 
 <img src="docs/readme/hero.jpg" width="800" alt="The LapsePilot monitor in a laptop browser: the last photo, exposure and camera status">
 
-You do not touch the camera during the shoot. On a phone or computer:
+- The last photo, its exposure and what changes on the next shot
+- Shots left, end time, battery and how many more photos fit on the card
+- A warning when photos turn blurry because the focus slipped or dew formed on the lens
 
-- You see the last photo, the current exposure and what changes on the next shot.
-- You see the shots left, the end time, the battery and how many photos still fit on the card.
-- You get a warning when the photos turn blurry, for example when the focus slips or dew forms on the lens.
-- You can change the exposure and the target brightness yourself while it shoots.
+If you don't like the exposure, change it on this screen without stopping the shoot.
 
 ### Longer intervals at night (interval ramping)
 
 <img src="docs/readme/a-interval.en.svg" width="800" alt="Animation: with a fixed 10 s interval the shutter reaches 6 s at night and needs ISO 6400. With the interval stretched to 30 s the shutter reaches 25 s and ISO 1600 is enough">
 
-If you shoot every 10 seconds, the shutter cannot stay open longer than 10 seconds. The camera also needs time to save the photo and send it to the Pi, which leaves about 6 seconds. At night you then have to raise ISO, and the photos get noisier.
+At one shot every 10 seconds, the shutter can stay open for only about 6, because the camera needs the rest to save and send the photo. ISO has to make up for the missing light, and that adds noise.
 
-Ramping means changing a value little by little over time. With interval ramping on, the interval grows from 10 to 30 seconds while the sun sets. The shutter stays open longer and ISO stays lower. At dawn the interval goes back. The 10 and 30 seconds are examples, and you enter your own values.
+Interval ramping stretches the interval from 10 to 30 seconds while the sun sets, which leaves room for a longer shutter. Around sunrise it shortens the interval again. You can set your own intervals.
 
 ### A fixed exposure in full darkness (night lock)
 
 <img src="docs/readme/a-lock.en.svg" width="800" alt="Animation: without the lock the exposure moves up and down in full darkness. With night lock it stays the same and starts changing again at dawn">
 
-Once it is fully dark, there is no more changing light to follow. If the controller keeps matching the brightness, passing lights and clouds change the exposure.
-
-Night lock keeps the exposure fixed while it is dark and keeps shooting. At dawn, LapsePilot follows the light again. It works out the lock times from the position of the sun that night.
+If the exposure keeps following brightness in the dark, passing lights and clouds throw it off. Schedule the night lock and LapsePilot shoots at one exposure while the sky is fully dark, then follows the light again as day breaks. It calculates the dark hours for that night.
 
 ### Nights that look like night (brightness ramping)
 
 <img src="docs/readme/a-target.en.svg" width="800" alt="Animation: with the same brightness all night, a photo at 8 pm looks as bright as early evening. With brightness ramping it darkens slowly">
 
-If every photo has the same brightness, night looks as bright as early evening. Brightness ramping lowers the target little by little while the sun sets. You choose how dark it gets. At dawn the target goes back to the original brightness.
+The target brightness drops gradually while the sun sets, so night falls in the video too. With this off, even the night sky comes out as bright as early evening. You enter how dark to go as an EV value.
 
 ### See the night in advance (night schedule)
 
 <img src="docs/readme/f-night.jpg" width="800" alt="Night schedule: one day bar with the sun, twilight, darkness, the moon and the Milky Way, plus the shoot, the ramps and the night lock">
 
-Enter the latitude and longitude of the shooting spot. LapsePilot works out when the sun sets, when it gets fully dark, and when the moon and the Milky Way are up. It needs no internet for this.
+Enter the latitude and longitude of your spot to see sunset and sunrise, the start and end of full darkness, and the hours the moon and the Milky Way are up, all in one chart. The shoot, the ramps and the night lock are drawn on top. You can tell beforehand whether the exposure is locked while the Milky Way is up, or whether the shoot ends before sunrise.
 
-The bar in the middle runs from noon to noon the next day. Blue is day, orange is sunset glow and black is full darkness. The red vertical line is the current time.
-
-- The purple line is the shoot.
-- The yellow line is brightness ramping, and the green line is interval ramping.
-- The dashed box is the night lock.
-- The curves above the bar show the height of the moon and the Milky Way.
-
-The [시간 알아서 채우기] (fill in the times) button sets the ramping times to match the sun that day.
+The [시간 알아서 채우기] (fill in the times) button sets the ramping times from that day's sunset and sunrise. None of this needs internet.
 
 ## How to use
 
 <table>
 <tr><th width="33%">1. Set up</th><th width="33%">2. Check the camera</th><th width="33%">3. Shoot</th></tr>
 <tr><td align="center"><img src="docs/readme/p-setup.jpg" width="240" alt="Setup page asking how to control the Pi"></td><td align="center"><img src="docs/readme/p-check.jpg" width="240" alt="Check page with a test photo"></td><td align="center"><img src="docs/readme/p-monitor.jpg" width="240" alt="Monitor page during a shoot"></td></tr>
-<tr><td valign="top">After the install, open <code>http://lapsepilot.local</code> in the phone browser. The setup page asks for a password, a name for the Pi's own Wi-Fi and a few other things.</td><td valign="top">Press [전체 점검] (full check). It lists the camera settings to change and takes a test photo.</td><td valign="top">Start the shoot. The monitor shows the last photo, the next exposure change and when the shoot ends.</td></tr>
+<tr><td valign="top">After the install, open <code>http://lapsepilot.local</code> in the phone browser. Follow the pages to set a password, the Pi's Wi-Fi name and so on.</td><td valign="top">Press [전체 점검] (full check) to see which camera settings to change. The test photo is on this page too.</td><td valign="top">Once the shoot is running, check the photos and exposure on the monitor page.</td></tr>
 </table>
 
 ## More features
 
-- You can keep using your own remote release (intervalometer) to press the shutter and let LapsePilot set only the exposure. Interval ramping works only when LapsePilot presses the shutter.
-- It works out the longest shutter that fits in the interval. For this it measures how long the camera takes to save and send each photo.
-- Enter a shot count and it works out the shooting time and the video length.
-- It asks for a password only when someone changes settings. Watching, starting and stopping need no password.
-- It runs on a Pi with no screen (server mode), or shows the controls on a monitor plugged into the Pi (monitor mode).
+- You can press the shutter with your own remote release and leave only the exposure to LapsePilot. Interval ramping is not available this way.
+- LapsePilot times how long the camera takes to save and send each photo, and tells you the longest shutter you can use at the current interval.
+- Enter a shot count to see how many hours the shoot takes and how many seconds of video you get.
+- Only changing settings needs the password. Anyone on the network can watch, start and stop a shoot.
+- You can also plug a monitor into the Pi and control it there (monitor mode).
 
 ## Installation
 
@@ -118,34 +103,28 @@ You need a Raspberry Pi 4 or 5, a microSD card of 16 GB or more, the camera and 
    curl -fsSL https://github.com/diopterme/LapsePilot/releases/latest/download/get.sh | sudo bash
    ```
 
-   The install asks nothing. When it ends, it prints the address and a QR code.
+   There is nothing to type during the install. When it finishes, it prints the address and a QR code.
 3. Open `http://lapsepilot.local` on your phone or computer and follow the setup page.
 
-Run the same line again to update. Settings and shoot logs stay.
+To update, run the same command again. Your settings and shoot logs are kept.
 
 ### Sony Camera Remote SDK
 
-This is Sony's software package for controlling its cameras. Add it if you use a Sony camera. LapsePilot does not include it. Download it from [Sony](https://support.d-imaging.sony.co.jp/app/sdk/en/index.html). For a Raspberry Pi, take the **Linux64ARMv8** package. Upload the zip as it is on step 4 of the setup page. The page shows which package fits your Pi.
+This is Sony's own camera control software. I recommend it for Sony cameras, but LapsePilot can also shoot without it, through libgphoto2. Canon and Nikon cameras connect through libgphoto2, and some items on the check page may be wrong for them.
 
-Without the SDK, LapsePilot controls the camera with libgphoto2.
+LapsePilot does not include the SDK. Download the **Linux64ARMv8** package from [Sony](https://support.d-imaging.sony.co.jp/app/sdk/en/index.html) and upload the zip, without unpacking it, in step 4 of the setup page.
 
 ### In the field
 
-With no known Wi-Fi, the Pi turns on its own network (the name you set on the setup page). Join it on the phone and open `http://lapsepilot` or `http://10.42.0.1`.
+When none of its saved Wi-Fi networks is in range, the Pi turns on its own, using the name you chose during setup. Connect your phone to it and open `http://lapsepilot` or `http://10.42.0.1`.
 
 ## Privacy
 
-LapsePilot sends nothing to the internet. The Pi uses the internet only to install packages: during the install and when you turn on monitor mode.
-
-## Cameras
-
-- Tested with a Sony α7R IV and α7R V.
-- With Sony's Camera Remote SDK added, LapsePilot uses it. Without it, LapsePilot uses libgphoto2.
-- libgphoto2 also handles Canon, Nikon and other brands. Those cameras may work, but nobody has tested them yet, and some items on the check page may read wrong. If you try one, please tell us in an [issue](https://github.com/diopterme/LapsePilot/issues).
+LapsePilot never sends your photos or settings over the internet. It goes online only to download software, when you install it or turn on monitor mode.
 
 ## Support
 
-LapsePilot is free. If it saves you time, you can [sponsor it on GitHub](https://github.com/sponsors/diopterme).
+LapsePilot is free. If it helps you, please consider [sponsoring it on GitHub](https://github.com/sponsors/diopterme).
 
 ## License
 
